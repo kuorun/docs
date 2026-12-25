@@ -183,9 +183,6 @@ pre,
 .mdx-content .steps {
   margin-top: 24px;
 }
-#content-area > #pagination {
-  margin-top: 56px;
-}
 #api-playground-2-operation-page [class*="lg:mt-0"] {
   margin-top: 24px;
 }
@@ -690,4 +687,52 @@ button[aria-label="Preview Widget"] {
 #footer {
   margin-top: 56px;
   padding-bottom: 40px;
+}
+
+/* The previous and the next page, in one line and without boxes. */
+#content-area > #pagination {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 40px;
+}
+#pagination > a {
+  padding: 8px 0;
+  border: 0;
+  border-radius: 6px;
+}
+#pagination > .pagination-next {
+  margin-left: auto;
+}
+#pagination > a > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#pagination > a > div > * {
+  margin: 0;
+}
+#pagination > .pagination-prev > div {
+  flex-direction: row-reverse;
+}
+/* The arrow says it. The word stays for who listens to the page. */
+#pagination > a > div > :not([data-component-part="pagination-title"]) {
+  font-size: 0;
+  gap: 0;
+}
+#pagination svg {
+  color: inherit;
+}
+#content-area > .feedback-toolbar {
+  padding-bottom: 0;
+}
+@media (max-width: 360px) {
+  footer :has(> a[href*="x.com"]) {
+    flex-wrap: nowrap;
+    gap: 18px;
+  }
+}
+/* The pages of the API have no space of their own at the end. */
+#content-area > :not(.mdx-content) + .feedback-toolbar {
+  margin-top: 56px;
 }

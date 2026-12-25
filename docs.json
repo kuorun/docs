@@ -156,5 +156,6 @@
       "github": "https://github.com/kuorun",
       "linkedin": "https://www.linkedin.com/company/kuorun/"
     } },
-  "seo": { "indexing": "navigable" }
+  "seo": { "indexing": "navigable" },
+  "integrations": { "telemetry": { "enabled": false } }
 }
