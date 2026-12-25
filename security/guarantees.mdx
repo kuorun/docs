@@ -1,0 +1,43 @@
+---
+title: "Guarantees and limits"
+description: "What Kuorun commits to and what stays with you"
+---
+
+## What a witness guarantees
+
+These guarantees hold while three things are true: the program and its host have not been tampered with, nobody uses the keys anywhere else, and the state and its marker are intact or a loss of either can be noticed. [What it does not guarantee](#what-it-does-not-guarantee) says where they end.
+
+- **One history.** It refuses a tree of a log that is smaller than, or inconsistent with, the last one that its state remembers for that log.
+- **Signature after storage.** A cosignature leaves the process only when the new state is on both volumes. After a crash with both volumes intact, the next start completes or discards the update without an operator. A lost volume or evidence that does not match needs a person, and can mean [retiring the witness](/operators/recovery#when-it-cannot-be-recovered).
+- **Restored backups are detected.** A state volume restored on its own does not match its marker, and the witness does not start.
+- **Both signatures or none.** A hybrid witness never falls back to one of its two keys.
+- **Evidence is kept.** When a log signs two trees of the same size, the witness refuses the second one and stores both.
+- **A list cannot replace a log.** The key of a log that the witness follows never changes.
+
+## What it does not guarantee
+
+- It does not read the entries of a log or decide whether they are correct.
+- It cannot always notice that both volumes went back to the same earlier moment. Without an [outside counter](/operators/recovery#both-volumes-at-once), nothing on the host shows it while the witness is stopped. With one, it shows if the counter was confirmed after that moment and did not go back too. What stays uncovered is at most five minutes of signing, counted from the start of the first update that no confirmed number covers. Then the witness stops until an advance is confirmed. A witness in that situation could sign a second history.
+- It does not protect from whoever controls the host or has the keys. An [observer](/operators/observer) elsewhere can show the contradiction afterwards.
+- It cannot know who is behind each name in your policy.
+
+## Who holds what
+
+| | You | The operator | Kuorun |
+|---|---|---|---|
+| Entries of your log | Yes | No | No |
+| Key of your log | Yes | No | No |
+| Policy of your client | Yes | No | A copy of the number, to calculate your coverage |
+| Keys of a witness | No | Yes | No |
+| State of a witness | No | Yes | Only of those that it hosts |
+| Client tokens | Yours | Their hashes | No |
+
+If the console disappears, the witnesses keep signing and your client keeps verifying.
+
+## Cryptography
+
+Kuorun defines no algorithms. It uses Ed25519, SHA-256 and ML-DSA-44, with checkpoints, cosignatures and proofs in the formats of C2SP and RFC 6962. When your policy requires ML-DSA-44, the cosignatures of the witnesses do not depend on Ed25519 alone. This covers the signature of the witness and nothing else: the signature of the log, the connections and the rest of your system need their own protection against a quantum computer.
+
+<Info>
+  The witness has not had an external security audit yet. Its [failure tests](/security/reliability) and its [threat model](/security/threat-model) are public so that you can judge it.
+</Info>

@@ -1,0 +1,81 @@
+---
+title: "Heartbeat"
+description: "A small log that shows every minute whether a witness signs"
+---
+
+Without clients a witness can stay silent for days, and nobody knows whether it would still sign. `kuorun heartbeat` runs a small log that adds one entry a minute and submits its checkpoint to a list of witnesses.
+
+Kuorun does this with every witness that has an offer. Run your own to check yours from another network.
+
+## Describe the log
+
+<CodeGroup>
+  ```json log.json
+  {
+    "Stage": "staging",
+    "Log": "heartbeat.example.org/log",
+    "Start": "2027-01-01T00:00:00Z",
+    "KeyFile": "/etc/kuorun/heartbeat/log.private"
+  }
+  ```
+
+  ```json log.json with AWS KMS
+  {
+    "Stage": "production",
+    "Log": "heartbeat.example.org/log",
+    "Start": "2027-01-01T00:00:00Z",
+    "KeyARN": "arn:aws:kms:eu-central-1:000000000000:key/00000000-0000-0000-0000-000000000003",
+    "Public": "base64 of the 32 bytes of the Ed25519 public key"
+  }
+  ```
+
+  ```json witnesses.json
+  [
+    {
+      "name": "atlas-01",
+      "url": "https://atlas.example.org",
+      "keys": [
+        "atlas-01+ea5583a2+ASxHciJF…",
+        "atlas-01+e3b9e8f8+BkirixCX…"
+      ]
+    }
+  ]
+  ```
+</CodeGroup>
+
+In Staging, create the key once, in the directory of `KeyFile`. It is stored as `log.private`:
+
+```sh
+KUO_LOG_ORIGIN=heartbeat.example.org/log kuorun log
+```
+
+`Start` is a whole minute. Production requires the key in AWS KMS. With `keys`, an answer only counts when every signature is valid.
+
+<Warning>
+  Never change the start or the key of a log. It would have two histories and the witnesses would report it. Create another one with a new name.
+</Warning>
+
+## Start it
+
+```sh
+export KUO_STAGE=staging KUO_LOG_ORIGIN=heartbeat.example.org/log
+
+kuorun heartbeat-key log.json                  # Verifier key of the log
+kuorun heartbeat log.json witnesses.json
+```
+
+Each witness follows it like any other log, from a [list](/reference/log-lists) with at least `qpd 1440`. The list of witnesses is read again every minute.
+
+The log has no storage. Entry *n* is the text of minute *n* since the start, so a restart or a second copy on another host produces the same trees. Two hosts can run it at once.
+
+## Read the result
+
+The metrics are on the monitor address, `127.0.0.1:8081` by default:
+
+| Metric | Meaning |
+|---|---|
+| `kuorun_heartbeat_last_success_seconds{witness}` | When the witness last accepted a checkpoint |
+| `kuorun_heartbeat_failed_total{witness}` | Submissions without a valid signature of each key |
+| `kuorun_heartbeat_answer_seconds{witness}` | How long the witness took to answer |
+
+The time includes the network between both hosts. Measure from more than one place before you blame the witness.

@@ -1,55 +1,49 @@
-# Mintlify Starter Kit
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/banner-dark.png">
+  <img src=".github/images/banner-light.png" alt="Kuorun documentation">
+</picture>
 
-Use the starter kit to get your docs deployed and ready to customize.
+# Kuorun documentation
 
-Click the green **Use this template** button at the top of this repo to copy the Mintlify starter kit. The starter kit contains examples with
+The source of **[docs.kuo.run](https://docs.kuo.run)**, written in MDX for [Mintlify](https://mintlify.com/docs).
 
-- Guide pages
-- Navigation
-- Customizations
-- API reference pages
-- Use of popular components
+| Section | What it answers |
+|---|---|
+| [Quickstart](quickstart.mdx) | How to verify a first checkpoint |
+| [Logs](logs) | How to connect a log, choose witnesses and set a policy |
+| [Operators](operators) | How to run a witness and have it accredited |
+| [Journal](journal) | How to keep verifiable records of what a program does |
+| [Security](security) | What a witness protects from, and what it does not |
+| [Reference](reference) | Commands, variables, files and API |
 
-**[Follow the full quickstart guide](https://starter.mintlify.com/quickstart)**
+Did you find a mistake? Open an issue or send a change. The page and the sentence are enough.
 
-## AI-assisted writing
+## What is in this repository
 
-Set up your AI coding tool to work with Mintlify:
+| Path | Contents |
+|---|---|
+| `docs.json` | Navigation, colours and links |
+| `style.css` | Style of the website applied to the theme |
+| `snippets/` | Diagrams and the quorum calculator |
+| `images/` | Screenshots of the console, one for each theme |
 
-```bash
-npx skills add https://mintlify.com/docs
-```
+## Preview
 
-This command installs Mintlify's documentation skill for your configured AI tools like Claude Code, Cursor, Windsurf, and others. The skill includes component reference, writing standards, and workflow guidance.
-
-See the guides for [Claude Code](https://www.mintlify.com/docs/guides/claude-code), [Codex](https://www.mintlify.com/docs/guides/codex), [Cursor](https://www.mintlify.com/docs/guides/cursor), and [Devin Desktop](https://www.mintlify.com/docs/guides/devin-desktop) for tool-specific setup.
-
-## Development
-
-Install the [Mintlify CLI](https://www.npmjs.com/package/mint) to preview your documentation changes locally. To install, use the following command:
-
-```
+```sh
 npm i -g mint
-```
-
-Run the following command at the root of your documentation, where your `docs.json` is located:
-
-```
 mint dev
 ```
 
-View your local preview at `http://localhost:3000`.
+Before you publish a change:
 
-## Publishing changes
+```sh
+mint validate
+mint broken-links
+```
 
-Install our GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app) to propagate changes from your repo to your deployment. Changes are deployed to production automatically after pushing to the default branch.
+## Licence
 
-## Need help?
+The text and the code of this repository have the [MIT licence](LICENSE). It started from the documentation starter of Mintlify, whose notice is kept there.
 
-### Troubleshooting
-
-- If your dev environment isn't running: Run `mint update` to ensure you have the most recent version of the CLI.
-- If a page loads as a 404: Make sure you are running in a folder with a valid `docs.json`.
-
-### Resources
-- [Mintlify documentation](https://mintlify.com/docs)
+- The fonts in `fonts/` have the SIL Open Font License, included next to them.
+- The name and the logo of Kuorun, and the brands of others, are not covered by the licence.

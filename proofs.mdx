@@ -1,0 +1,60 @@
+---
+title: "Check a proof you received"
+sidebarTitle: "Check a proof"
+description: "Find out whether something was really recorded and has not changed since"
+---
+
+You have a file that ends in `.tlog-proof`. It says that an action was recorded in a log and that independent organizations signed that log. You can check it without an account and without asking whoever gave it to you.
+
+## What you need
+
+| File | Where it comes from |
+|---|---|
+| The proof, `.tlog-proof` | The person who wants to show you something |
+| The policy, `.json` | A source that you trust, **never** the same person |
+
+The policy has the keys of the log and of the organizations that must have signed. If you receive it from the same person as the proof, compare its keys with those that each organization publishes.
+
+## Check it
+
+<Tabs>
+  <Tab title="In the browser">
+    Open [Check a proof](https://kuo.run/?tab=proof) and choose both files. Everything is computed in your browser and the files are not sent.
+
+    <Frame caption="Try an example loads two sample files">
+      <img className="block dark:hidden" src="/images/proof-light.png" alt="A verified proof with the record, the times and the organizations that signed" />
+      <img className="hidden dark:block" src="/images/proof-dark.png" alt="A verified proof with the record, the times and the organizations that signed" />
+    </Frame>
+  </Tab>
+  <Tab title="Command line">
+    With the [`kuorun-journal`](/install) program:
+
+    ```sh
+    kuorun-journal verify policy.json refund.tlog-proof
+    ```
+
+    It prints the record with the time of the log and the time of the witnesses, and ends with 0. With any other status, do not trust the file.
+  </Tab>
+</Tabs>
+
+## Read the result
+
+| It says | It means |
+|---|---|
+| Time of the log | What the log wrote. Only its operator vouches for it |
+| Time of the witnesses | When enough organizations had signed. From then on nobody could change the record |
+| Organizations | Who signed, compared with how many your policy requires |
+
+## If it fails
+
+| Message | Usual cause |
+|---|---|
+| The file is not a proof | It was cut when it was sent. Ask for another copy |
+| The policy is not valid | It has another format or repeats a key |
+| The record is not the one that was signed | Somebody changed the content afterwards |
+| The signatures do not match | It belongs to another log, or somebody changed the signed summary |
+| Witness signatures are missing | It does not have the organizations that your policy requires |
+
+## What a valid proof does not say
+
+It does not say that the content is true, or that there are no other actions that were never recorded. It says that this text existed at that time, in that log, and that it has not changed.

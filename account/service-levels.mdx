@@ -1,0 +1,48 @@
+---
+title: "Service levels"
+description: "What a reservation with an SLA sets, how it is measured and what you receive when it is not met"
+---
+
+## What each reservation sets
+
+A reservation with an SLA sets five things with one witness. They do not change while the reservation lasts.
+
+| Term | Values |
+|---|---|
+| Availability each month | 99%, 99.5% or 99.9% |
+| Signing time, 99th percentile | 500 ms, 1 s or 2.5 s |
+| Capacity | The submissions per minute that you reserved |
+| Notice of changes | At least that of your plan |
+| Answer to tickets | That of your plan |
+
+Community witnesses are free and have no commitment. Enterprise can agree other terms, with a target for the whole quorum.
+
+## How it is measured
+
+- The witness reports its status every minute, and Kuorun checks it from outside its network with a real checkpoint.
+- A minute without a report, or without an answer from outside, counts as an outage.
+- Up to four hours of announced maintenance a month do not count.
+- When Kuorun fails and cannot hear any witness, those minutes do not count either. The witnesses keep signing meanwhile.
+- Refusing an invalid proof is correct service. It does not count against the witness.
+
+**Service** has the figures of the month in progress and of the closed ones.
+
+## When a month is not met
+
+<Steps>
+  <Step title="The month closes by itself">
+    Availability, signing time and answers to tickets are compared with what was agreed.
+  </Step>
+  <Step title="The operator can object">
+    During seven days, with a reason. Kuorun decides within ten days.
+  </Step>
+  <Step title="You receive the credit">
+    Half of what you paid for that witness in the month. You do not have to ask for it. It is refunded by the same means of payment within 14 days of the decision.
+  </Step>
+</Steps>
+
+The credit does not limit the rights that the law gives you.
+
+## When there is an incident
+
+An outage of more than five minutes appears by itself in **Service**. The operator publishes the cause, the effect and the measures within five working days, and you read it in the same place.

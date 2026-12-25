@@ -1,0 +1,49 @@
+---
+title: "What the journal is"
+sidebarTitle: "Overview"
+description: "A private record of what an agent or an application does, which you can prove to somebody else"
+---
+
+A program that acts for somebody leaves its traces in files that its owner can rewrite. When there is a dispute, those files convince nobody.
+
+`kuorun-journal` keeps those records in a transparency log on your own host and has it signed by independent witnesses. Afterwards you can show one action to a client or an auditor with proof that it was recorded at that moment and has not changed.
+
+<Steps>
+  <Step title="Record">
+    Your program sends one JSON object before it acts. The journal stores it on disk and answers with its number.
+  </Step>
+  <Step title="Sign">
+    Every minute with something new, the journal signs a checkpoint and the witnesses cosign it.
+  </Step>
+  <Step title="Prove">
+    You export one record as a file. Whoever receives it checks it with their own policy, without access to your systems.
+  </Step>
+</Steps>
+
+## What leaves your host
+
+Only the checkpoint: the name of the log, how many records it has, one hash and the signature. The content stays in your files.
+
+Each record has a random salt, so nobody can guess its content from the hashes that a proof shows. The witnesses can see the name of the log, its size and its rhythm. Do not put personal data in the name.
+
+## Where it fits
+
+| You have | How to connect it |
+|---|---|
+| An agent that uses tools through the Model Context Protocol | Put `kuorun-journal mcp` in front of each server |
+| A program with hooks before each action | Call `kuorun-journal add` in the hook |
+| Your own application | Send a `POST` to the journal and wait for its answer |
+
+[Connect a program](/journal/connect) has an example of each one.
+
+## What it proves
+
+- The record was in the log when the witnesses signed, and has not changed since.
+- Everyone who asks those witnesses sees the same history.
+
+## What it does not prove
+
+- **That the record is true.** The journal stores what the program tells it.
+- **That everything is there.** An action that never passed through the journal leaves no trace in it.
+- **That the action was right**, or who decided it.
+- **The time before the first signatures.** Until the checkpoint is cosigned, up to a minute with working witnesses, whoever holds the journal can still change the record.

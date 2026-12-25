@@ -1,0 +1,71 @@
+---
+title: "Add a log and its witnesses"
+description: "Register the origin, reserve capacity and find the address of each witness"
+---
+
+You do this once for each log in the [console](https://app.kuo.run). Start in Staging, which has no charges.
+
+<Steps>
+  <Step title="Connect the log">
+    Open **Logs** and write the origin, exactly as the first line of your checkpoints. Then choose how many organizations must sign.
+
+    <Frame caption="Each log shows its quorum, the operators in service and the margin left">
+      <img className="block dark:hidden" src="/images/logs-light.png" alt="Two logs in the console, one covered and one without margin" />
+      <img className="hidden dark:block" src="/images/logs-dark.png" alt="Two logs in the console, one covered and one without margin" />
+    </Frame>
+  </Step>
+
+  <Step title="Add its public key">
+    In **Log settings**, paste the verifier key of the log and the submissions that you expect in a day.
+
+    <Frame>
+      <img className="block dark:hidden kd-narrow" src="/images/log-settings-light.png" alt="The settings of a log with its quorum, its public key and its submissions per day" />
+      <img className="hidden dark:block kd-narrow" src="/images/log-settings-dark.png" alt="The settings of a log with its quorum, its public key and its submissions per day" />
+    </Frame>
+
+    The key goes to the list that your witnesses read every minute. With it they recognise your submissions by the signature of the log, and you do not need a token.
+  </Step>
+
+  <Step title="Reserve witnesses">
+    Open **Directory**. **Our proposal** has operators that are independent, in different countries when possible and with free capacity. **Reserve all** requests them in one step.
+
+    <Frame>
+      <img className="block dark:hidden" src="/images/directory-light.png" alt="The directory with a proposed operator and the list of witnesses" />
+      <img className="hidden dark:block" src="/images/directory-dark.png" alt="The directory with a proposed operator and the list of witnesses" />
+    </Frame>
+
+    Most reservations are accepted at once. Some operators review each request first.
+  </Step>
+
+  <Step title="Take the address of each witness">
+    In **My reservations**, open **Connection and changes**.
+
+    | Field | Use |
+    |---|---|
+    | Submission address | The prefix of `/add-checkpoint` |
+    | Authorization | Whether the signature of your log is enough or the operator gives you a token |
+    | Contact | The person who accepted the reservation |
+
+    <Tip>
+      A new log is ready about two minutes after it appears on the list. Until then the witness answers 404.
+    </Tip>
+  </Step>
+</Steps>
+
+## What to look at in a witness
+
+| Detail | What it tells you |
+|---|---|
+| Accredited or community | Whether Kuorun has reviewed the organization, its keys and its service |
+| Service type | The availability agreed in an SLA, or no commitment |
+| Signatures | Hybrid, or only Ed25519 |
+| Where it runs | On the servers of the operator or hosted by Kuorun |
+| Keys | In an HSM or in software |
+| Several logs | It follows lists, so you can submit without a token |
+| Public reads | Anyone can read the last checkpoint that it signed |
+
+Witnesses hosted by Kuorun share its infrastructure. Combine them with operators that use their own servers, so that you do not depend on a single provider.
+
+## Tokens
+
+Some witnesses only know who submits by a token. The operator creates it and gives it to you over a channel that both of you trust. It is a secret that only allows submissions, so keep it with the rest of your credentials and do not paste it in the console or in a ticket.

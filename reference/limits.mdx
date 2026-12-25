@@ -1,0 +1,56 @@
+---
+title: "Client limits"
+description: "The file that says who can submit and how much"
+---
+
+Without `KUO_CLIENTS` every submission to the main log shares `KUO_RPM`. With it, each client sends its own token as `Authorization: Bearer TOKEN`, and a submission without one is refused.
+
+<Tip>
+  With the console timers, [`kuorun sync`](/operators/connect) writes this file and you do not have to read this page.
+</Tip>
+
+## Tokens
+
+A token has 64 characters and the witness only stores its SHA-256. This creates one and its hash:
+
+```sh
+token=$(openssl rand -hex 32)
+printf '%s' "$token" | sha256sum | cut -d' ' -f1
+```
+
+## Staging
+
+A map from the hash of each token to its submissions per minute is enough. The sum cannot exceed `KUO_RPM`.
+
+```json limits.json
+{"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08": 60}
+```
+
+## Production
+
+The file names the witness that it belongs to:
+
+| Field | Meaning |
+|---|---|
+| `Stage` | Same as `KUO_STAGE` |
+| `Node` | Name of the witness |
+| `Policy.Origin` | Same as `KUO_LOG_ORIGIN` |
+| `Policy.Ed`, `Policy.PQ` | Raw public keys in base64. `PQ` is empty for a witness without ML-DSA-44 |
+| `Policy.Revision` | UUID of this version of the limits |
+| `Policy.Slots` | Largest number of clients, up to 1,000 |
+| `Policy.RPM`, `Policy.PerClient` | Total limit, and the largest one of a client |
+| `Policy.Checksum` | SHA-256 described below |
+| `Clients` | List of `ID` (UUID), `Hash` (SHA-256 of the token) and `RPM` |
+| `Probe` | Hash of a token of the operator, admitted once a minute. Only valid, and required, while `Clients` is empty |
+
+The checksum covers the UTF-8 text of these values separated by `|`. The allocations are `ID:RPM` pairs in alphabetical order, separated by commas.
+
+```text
+kuorun-limits-v2|Stage|Revision|Node|Origin|Ed|PQ|Slots|RPM|PerClient|Allocations
+```
+
+It lets a gateway and its witness confirm that they apply the same limits. It is not a signature. `kuorun check ROOT` validates the file.
+
+## Apply a new version
+
+Replace the file atomically. The witness looks for a new one every ten seconds, or at once with `SIGHUP`, and keeps the count of the current minute. A file that is invalid or belongs to another witness changes nothing.

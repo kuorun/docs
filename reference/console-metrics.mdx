@@ -1,0 +1,61 @@
+---
+title: "Metrics of your witnesses"
+sidebarTitle: "Console metrics"
+api: "GET https://app.kuo.run/api/metrics"
+description: "Status, availability and signing time of the witnesses that you use or operate, for Prometheus"
+---
+
+### Headers
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer` and the token that an administrator creates in **Service**, under **Your monitoring**. It can only read these metrics and can be revoked at any time.
+</ParamField>
+
+### Response
+
+Prometheus text format, version 0.0.4. Without a valid token the answer is 401. Every metric is a gauge and starts with `kuorun_witness_`.
+
+| Metric | Meaning |
+|---|---|
+| `up` | 1 while recent reports say that it signs |
+| `maintenance` | 1 during announced maintenance |
+| `incident` | 1 during an outage of five minutes or more |
+| `last_signature_timestamp_seconds` | When it last signed |
+| `availability_ratio` | Availability over 30 days, without maintenance |
+| `availability_target_ratio` | The one agreed in the SLA |
+| `signing_p99_seconds` | Upper bound of the 99th percentile over 30 days |
+| `signatures` | Cosignatures measured over 30 days |
+| `logs` | Logs in service |
+| `logs_closed` | Logs stopped by an integrity check |
+| `log_conflicts` | Contradictory histories stored |
+
+A metric without data is left out.
+
+### Labels
+
+| Label | Value |
+|---|---|
+| `witness` | Name of the witness |
+| `operator` | Organization that operates it |
+| `role` | `client` if you reserved it, `operator` if it is yours |
+
+Once a minute is enough. [Follow your coverage](/logs/monitor) has a configuration and a few alerts.
+
+<RequestExample>
+```sh curl
+curl --fail --silent --show-error \
+  -H "Authorization: Bearer $KUO_METRICS_TOKEN" \
+  https://app.kuo.run/api/metrics
+```
+</RequestExample>
+
+<ResponseExample>
+```text 200
+# HELP kuorun_witness_up 1 while recent reports say that it signs
+# TYPE kuorun_witness_up gauge
+kuorun_witness_up{witness="atlas-01",operator="Atlas",role="client"} 1
+# HELP kuorun_witness_availability_ratio Reported availability over 30 days without maintenance
+# TYPE kuorun_witness_availability_ratio gauge
+kuorun_witness_availability_ratio{witness="atlas-01",operator="Atlas",role="client"} 0.9995
+```
+</ResponseExample>

@@ -1,0 +1,76 @@
+---
+title: "Health and alerts"
+description: "Three probes and the metrics that deserve a call"
+---
+
+## Probes
+
+| Address | Meaning |
+|---|---|
+| `GET /livez` | 204 while the process answers, also during maintenance |
+| `GET /readyz` | 204 when the witness would sign a valid submission. 503 during maintenance, a fault, a wrong clock or a blocked disk |
+| `GET /metrics` | Prometheus text format |
+
+With `KUO_TLS` the public address only has `/readyz`. The rest are on the monitor address, `127.0.0.1:8081` by default.
+
+On the host you can also use the program:
+
+```sh
+kuorun probe livez
+kuorun probe readyz
+```
+
+## Alerts
+
+| Metric | Alert when |
+|---|---|
+| `kuorun_ready` | It is 0 outside maintenance |
+| `kuorun_fault{kind}` | Any kind is 1. `integrity` needs a person |
+| `kuorun_conflict_evidence` | It is not 0. A log showed two histories |
+| `kuorun_logs_closed` | It is not 0. The evidence of a log does not match or cannot be read |
+| `kuorun_errors_total` | It grows. A valid submission got no signature because of the witness |
+| `kuorun_signing_seconds` | Its 99th percentile comes close to what you promised |
+| `kuorun_last_success_seconds` | It is older than the usual interval of the log |
+| `kuorun_clock_behind_seconds` | It is not 0 |
+| `kuorun_counter_behind_seconds` | It is more than 150. The place of the [outside counter](/operators/recovery#both-volumes-at-once) does not answer, and the witness stops signing at 300 |
+| `kuorun_busy_total` | It keeps growing. Clients are being turned away |
+| `kuorun_public_limited_total` | It keeps growing. Logs from lists are being turned away |
+| `kuorun_log_list_read_seconds` | It is more than an hour old. A list cannot be read |
+| `kuorun_tls_expiry_seconds` | The certificate expires within 30 days |
+
+A first set of rules:
+
+```yaml witness.rules.yml
+groups:
+  - name: witness
+    rules:
+      - alert: WitnessNotReady
+        expr: kuorun_ready == 0 and kuorun_maintenance == 0
+        for: 5m
+      - alert: WitnessFault
+        expr: kuorun_fault == 1
+        for: 2m
+      - alert: LogShowedTwoHistories
+        expr: kuorun_conflict_evidence > 0
+      - alert: SigningIsSlow
+        expr: >
+          histogram_quantile(0.99, sum by (le)
+          (rate(kuorun_signing_seconds_bucket[10m]))) > 0.8
+        for: 10m
+      - alert: CertificateExpires
+        expr: kuorun_tls_expiry_seconds - time() < 30 * 86400
+```
+
+The counters start again with the process. The time of the last signature does not. [Metrics](/reference/metrics) lists the rest.
+
+## A witness without traffic
+
+A witness can be ready and still fail when a submission arrives. Kuorun submits a real checkpoint every minute to those that publish an offer. You can run your own [heartbeat](/operators/heartbeat) too.
+
+## Logs of the service
+
+The log is JSON on standard error. It never has tokens, keys or client identifiers.
+
+```sh
+journalctl -u kuorun-witness@atlas-01 -o cat | jq .
+```

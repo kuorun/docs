@@ -1,0 +1,73 @@
+---
+title: "Publish the service"
+description: "Three ways to give the witness an HTTPS address, and what never goes out"
+---
+
+The witness starts on `127.0.0.1:8080` in plain HTTP. Choose what to put in front.
+
+| Way | For | Witness setting |
+|---|---|---|
+| A TLS proxy on the same host | One server that you already manage | None |
+| A load balancer, or nothing | A cloud network | `KUO_TLS` |
+| A gateway on another host | A witness that stays in a private network | `KUO_MTLS`, see [Gateway](/operators/gateway) |
+
+<Tabs>
+  <Tab title="TLS proxy">
+    The proxy forwards one path and nothing else. This is a complete example for nginx:
+
+    ```nginx
+    limit_conn_zone $binary_remote_addr zone=address:10m;
+
+    server {
+      listen 443 ssl;
+      server_name atlas.example.org;
+      ssl_certificate     /etc/ssl/atlas/cert.pem;
+      ssl_certificate_key /etc/ssl/atlas/key.pem;
+
+      client_max_body_size 64k;
+      limit_conn address 32;
+
+      location = /add-checkpoint {
+        proxy_pass http://127.0.0.1:8080;
+      }
+      location / {
+        return 404;
+      }
+    }
+    ```
+
+    nginx receives the whole request before it opens a connection to the witness, which is what you want.
+  </Tab>
+  <Tab title="Load balancer">
+    Set `KUO_TLS` to a directory with `cert.pem` and `key.pem`:
+
+    ```ini /etc/kuorun/atlas-01.env
+    LISTEN=0.0.0.0:8443
+    KUO_TLS=/etc/kuorun/atlas-01.tls
+    ```
+
+    The balancer checks `GET /readyz` over HTTPS and expects a 204. This listener only serves submissions and that probe.
+
+    With nothing in front, also set `KUO_MAX_PER_ADDRESS`, for example to 32. Behind a balancer leave it out, because every connection has its address.
+  </Tab>
+</Tabs>
+
+## Public reads
+
+With `KUO_READS=1` anyone can read the last checkpoint that you signed for each log. Publish `GET /*/checkpoint` too, through a cache. The replies say how long a copy is valid. See [Read a checkpoint](/reference/checkpoint).
+
+## What never goes out
+
+- `/metrics` and `/livez`
+- The monitor address, `127.0.0.1:8081` by default
+- Any way to administer the host
+
+## Certificates
+
+`SIGHUP` reads the files again for new connections and nobody loses the current ones:
+
+```sh
+sudo systemctl reload kuorun-witness@atlas-01
+```
+
+A certificate that does not match its key changes nothing. `kuorun_tls_expiry_seconds` has the date when it expires.

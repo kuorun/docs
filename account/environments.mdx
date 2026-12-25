@@ -1,0 +1,44 @@
+---
+title: "Staging and Production"
+description: "Two separate networks, each with its own logs, keys and witnesses"
+---
+
+The console always shows, next to the logo, the environment that you are working in.
+
+| | Staging | Production |
+|---|---|---|
+| For | Trying, integrating and rehearsing | Your real service |
+| `KUO_STAGE` | `staging` | `production` |
+| Charges | None | Those of your plan |
+| Keys of the witnesses | In files or in AWS KMS | Always in AWS KMS |
+| Service level | As a rehearsal, without credits | The one agreed in each reservation |
+
+<Info>
+  The console shows Production as coming soon until it opens for you.
+</Info>
+
+## Nothing is shared
+
+A key, a state, a token or a limits file of one environment is never valid in the other. The programs refuse to start when they do not match, and the signed messages between them have the name of the environment.
+
+Use another log in Production, with its own origin and key. Do not move the one that you tried in Staging.
+
+## Before you move to Production
+
+<Steps>
+  <Step title="Rehearse an outage">
+    Stop submitting to one witness and check that your client continues. Then remove enough of them to lose the quorum, and check that it stays on the last verified state.
+  </Step>
+  <Step title="Rehearse a retry">
+    Submit the same checkpoint twice and one with a wrong size. Your software must recover from the 409 without help.
+  </Step>
+  <Step title="Confirm the keys">
+    Check the keys of each witness with its operator through another channel.
+  </Step>
+  <Step title="Turn on a second factor">
+    For everybody who can change logs, reservations or billing.
+  </Step>
+  <Step title="Watch two figures">
+    The age of the last checkpoint with a quorum, and the margin of each log.
+  </Step>
+</Steps>

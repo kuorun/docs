@@ -1,0 +1,76 @@
+---
+title: "Verify the signatures"
+description: "Export the keys of your witnesses, confirm them and check every checkpoint in your own software"
+---
+
+Verification happens in your software with a policy that you control. Neither the console nor the witness decides whether a checkpoint is valid.
+
+## Get the policy
+
+In **Logs**, open **Export trust policy** and choose the format.
+
+<Frame>
+  <img className="block dark:hidden kd-narrow" src="/images/trust-policy-light.png" alt="The export of a trust policy in the C2SP format" />
+  <img className="hidden dark:block kd-narrow" src="/images/trust-policy-dark.png" alt="The export of a trust policy in the C2SP format" />
+</Frame>
+
+| Format | For |
+|---|---|
+| C2SP policy | Any software that reads [tlog-policy](https://c2sp.org/tlog-policy), and [logs that submit on their own](/logs/submit#logs-that-submit-on-their-own) |
+| Kuorun verifier | `kuorun verify`, as JSON |
+| kuorun-journal | The `network.json` of a [journal](/journal/start) |
+
+<Warning>
+  Confirm each key with its operator through another channel before you use the file. If the only source of your keys is Kuorun, you are trusting Kuorun and not the witnesses.
+</Warning>
+
+Ship the policy with your software or in signed configuration. A policy that is downloaded each time can be replaced by whoever controls the download.
+
+## Check a checkpoint
+
+Add the cosignatures to the checkpoint and pass both files to the verifier:
+
+```sh
+cat checkpoint cosignatures-* > cosigned
+kuorun verify policy.json cosigned
+```
+
+It prints `quorum verified` and ends with 0, or explains what is missing and ends with another status.
+
+## The policy file
+
+```json policy.json
+{
+  "Stage": "staging",
+  "Log": "releases.example.org/2026+3dea221d+Ab1yfcos…",
+  "Threshold": 3,
+  "QuorumPostQuantum": 3,
+  "QuorumBoth": 3,
+  "Organizations": {
+    "atlas": ["atlas-01+ea5583a2+ASxHciJF…", "atlas-01+e3b9e8f8+BkirixCX…"],
+    "boreal": ["boreal-eu+5e1232ae+BFjSm/cx…", "boreal-eu+eb94ad3b+Bqm8jHfc…"],
+    "cedar": ["cedar-01+13586431+BJx5aOlH…", "cedar-01+1b0bc049+BmI5tBM0…"],
+    "delta": ["delta-01+b39fdb85+BF6jbGvw…", "delta-01+c13ed658+Bl0AxVo9…"]
+  }
+}
+```
+
+This one requires three of four organizations, each with both signatures. [Policy file](/reference/policy) describes every field.
+
+## What a client must do
+
+1. Verify the signature of the log with a key that it already had.
+2. Verify the cosignatures and count organizations, not keys.
+3. Check that the new tree extends the last one that it accepted.
+4. If something fails, keep the last verified state and say so. Never continue with fewer signatures.
+
+A cosignature has the time when it was made. `kuorun verify` counts it for 24 hours, so an old checkpoint cannot be passed off as the current one.
+
+## When the keys change
+
+Operators announce a key change with the notice of your reservation. **Service** shows the new keys and the date. Until then both work:
+
+1. Add the new keys to the policy, next to the old ones and in the same organization.
+2. Submit to the new address too.
+3. Release the new policy to your clients.
+4. After the date, remove the old keys.

@@ -1,0 +1,63 @@
+---
+title: "Follow your coverage"
+description: "Notices, service history and metrics for your own monitoring"
+---
+
+## In the console
+
+**Overview** shows the margin of each log and what needs your attention. **Service** has the figures behind it.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/service-light.png" alt="Announced changes, availability of the quorum and service commitments" />
+  <img className="hidden dark:block" src="/images/service-dark.png" alt="Announced changes, availability of the quorum and service commitments" />
+</Frame>
+
+| Section | What it shows |
+|---|---|
+| Announced changes | New keys and witnesses that end, with their date |
+| Availability of the quorum | The minutes in which enough operators were in service at the same time |
+| Service commitments | The availability and signing time of each witness this month, next to what was agreed |
+| Monthly closings | Whether each month was met, and the credit when it was not |
+| Availability, 90 days | One bar for each day and a file with more than a year |
+
+You also receive an email for reservations, faults, announced changes and credits. You can turn them off in **My profile**.
+
+## In your monitoring
+
+An administrator creates a token in **Service**, under **Your monitoring**. It is shown once and it can only read these metrics.
+
+```yaml prometheus.yml
+scrape_configs:
+  - job_name: kuorun
+    scrape_interval: 1m
+    scheme: https
+    metrics_path: /api/metrics
+    authorization:
+      credentials_file: /etc/prometheus/kuorun-token
+    static_configs:
+      - targets: ["app.kuo.run"]
+```
+
+These alerts are a good start:
+
+```yaml kuorun.rules.yml
+groups:
+  - name: kuorun
+    rules:
+      - alert: WitnessDown
+        expr: kuorun_witness_up == 0 and kuorun_witness_maintenance == 0
+        for: 10m
+      - alert: WitnessBelowTarget
+        expr: kuorun_witness_availability_ratio < kuorun_witness_availability_target_ratio
+      - alert: LogConflict
+        expr: kuorun_witness_log_conflicts > 0
+```
+
+[Console metrics](/reference/console-metrics) lists all of them.
+
+## In your software
+
+The console estimates coverage from what the operators report. Only your client knows whether a checkpoint had enough signatures, so watch these two there:
+
+- The age of the last checkpoint that reached the quorum.
+- The witnesses that did not sign it.

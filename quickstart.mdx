@@ -1,47 +1,121 @@
 ---
 title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+description: "Run a sample log and a witness on your computer and verify a checkpoint"
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
+You will create a log and a witness with disposable keys, submit two checkpoints and check the signatures with a policy. Nothing leaves your computer and you do not need an account.
 
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+**You need** Linux, `curl`, `jq` and the `kuorun` program in your path. See [Install the programs](/install).
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  <Step title="Create a log and a witness">
+    ```sh
+    cd "$(mktemp -d)"
+    export KUO_STAGE=staging KUO_LOG_ORIGIN=example.org/log
 
-    ```bash inline
-    npm install your-package
+    LOG_KEY=$(kuorun log)
+    kuorun fixture > submissions.json
+    kuorun init-hybrid ./node atlas "$LOG_KEY" > keys.json
+    ```
+
+    `log` creates the key of a sample log and `fixture` prepares two submissions for it. `init-hybrid` creates a witness called `atlas` with two keys that follows that log.
+
+    <Accordion title="What a verifier key looks like">
+      `$LOG_KEY` has a name, a short identifier and the public key in base64, separated by `+`:
+
+      ```text
+      example.org/log+8965738d+ARuRv7W2+JPysDBaifupi4bvbkKzGREhhJ10j3qX8pxo
+      ```
+    </Accordion>
+  </Step>
+
+  <Step title="Start the witness">
+    ```sh
+    kuorun serve ./node &
+    while ! kuorun probe readyz 2> /dev/null; do sleep 0.2; done
+    ```
+
+    It listens on `127.0.0.1:8080`.
+  </Step>
+
+  <Step title="Submit both checkpoints">
+    ```sh
+    for i in 0 1; do
+      jq -j ".[$i]" submissions.json > submission
+      curl --fail --silent --show-error --data-binary @submission \
+        http://127.0.0.1:8080/add-checkpoint > cosignatures
+    done
+    ```
+
+    The second submission says which size the witness already has, proves that the new tree extends it and carries the new checkpoint. The reply has one line for each key of the witness.
+
+    <CodeGroup>
+      ```text submission
+      old 1
+      qxq38Hx8j+Dv9LpvqlPH5EEukaWZFT6KpOAb7s5beCU=
+
+      example.org/log
+      2
+      T1X2GdkhUjV3iyufF9b0kVsWFxIU0VI4EpNml2Teci4=
+
+      — example.org/log iWVzjWRqnHJDKxD4adyHdYaNYQu5JqGSm7fIi6+UnVJioycOG4hB17vo…
+      ```
+
+      ```text cosignatures
+      — atlas XNp/RwAAAABrLoh/g10Z/+JSKkp07wI1JIFc/JGDITgHCKFltnU6DdJj…
+      — atlas on/Z5gAAAABrLoh/c2NYewI2C0/EO2pHh9LIAAPv0EizCE30QJy+pWZ8…
+      ```
+    </CodeGroup>
+  </Step>
+
+  <Step title="Write a policy and verify">
+    A client adds the cosignatures to the checkpoint and checks them with its own policy. This one requires one organization with both signatures.
+
+    ```sh
+    sed '1,/^$/d' submission | cat - cosignatures > checkpoint
+
+    jq -n --arg log "$LOG_KEY" --slurpfile keys keys.json \
+      '{Stage: "staging", Log: $log, Threshold: 1, QuorumPostQuantum: 1, QuorumBoth: 1,
+        Organizations: {atlas: $keys[0]}}' > policy.json
+
+    kuorun verify policy.json checkpoint
+    ```
+
+    <Check>
+      The last command prints `quorum verified`.
+    </Check>
+  </Step>
+
+  <Step title="Try to go back">
+    Send the first submission again. The witness already signed a larger tree, so it refuses and answers with the size that it has.
+
+    ```sh
+    jq -j ".[0]" submissions.json |
+      curl --silent --include --data-binary @- http://127.0.0.1:8080/add-checkpoint
+    ```
+
+    ```http
+    HTTP/1.1 409 Conflict
+    Content-Type: text/x.tlog.size
+
+    2
     ```
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
 
-    ```bash inline
-    your-cli init
-    ```
-  </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
-
-    ```bash inline
-    your-cli start
+  <Step title="Stop it">
+    ```sh
+    kill %1
     ```
   </Step>
 </Steps>
 
-<Check>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## Next
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Check>
+<CardGroup cols={2}>
+  <Card title="Connect your own log" icon="git-commit-horizontal" href="/logs/prepare">
+    Reserve witnesses in Staging and submit real checkpoints.
+  </Card>
+  <Card title="Record what an agent does" icon="list-checks" href="/journal/start">
+    You do not need a log of your own. The journal creates it.
+  </Card>
+</CardGroup>

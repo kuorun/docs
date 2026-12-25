@@ -1,0 +1,64 @@
+---
+title: "Read a checkpoint"
+api: "GET https://atlas.example.org/{origin_sha256}/checkpoint"
+description: "The last checkpoint of a log that this witness signed, with its cosignatures"
+---
+
+Witnesses that show **Public reads** in the directory have this address. Anyone can use it, without a token. It is useful to compare what a log shows you with what its witnesses saw.
+
+### Path
+
+<ParamField path="origin_sha256" type="string" required>
+  SHA-256 of the origin of the log, in hexadecimal and lower case. The origin has no line break at the end.
+</ParamField>
+
+### Response
+
+<ResponseField name="200" type="text/plain">
+  The checkpoint with the signature of the log and one line for each key of the witness.
+</ResponseField>
+
+<ResponseField name="404">
+  The witness has not signed a checkpoint of this log.
+</ResponseField>
+
+<ResponseField name="503">
+  The witness cannot verify its own state now.
+</ResponseField>
+
+### Copies
+
+The answer can be cached for one minute, and for most of an hour while the witness does not answer. It has an `ETag`. A valid answer can be old, so check the time of the cosignatures before you use it.
+
+Pages of any website can read it from the browser.
+
+<RequestExample>
+```sh curl
+ORIGIN=releases.example.org/2026
+id=$(printf '%s' "$ORIGIN" | sha256sum | cut -d' ' -f1)
+curl --fail --silent --show-error \
+  "https://atlas.example.org/$id/checkpoint"
+```
+
+```ts TypeScript
+import { createHash } from "node:crypto";
+
+const id = createHash("sha256")
+  .update("releases.example.org/2026")
+  .digest("hex");
+const reply = await fetch(`https://atlas.example.org/${id}/checkpoint`);
+const checkpoint = await reply.text();
+```
+</RequestExample>
+
+<ResponseExample>
+```text 200
+releases.example.org/2026
+2
+T1X2GdkhUjV3iyufF9b0kVsWFxIU0VI4EpNml2Teci4=
+
+— releases.example.org/2026 PeoiHZ9NgSQZ…
+— atlas-01 d1GDbgAAAABrLEwHsyybk4VP54Rwmjk1…
+— atlas-01 47no+AAAAABrLEwHKo9bOOLaW1nhAQ8c…
+```
+</ResponseExample>

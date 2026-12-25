@@ -1,0 +1,63 @@
+---
+title: "Before you start"
+sidebarTitle: "Before you start"
+description: "What your log needs before a witness can follow it"
+---
+
+Kuorun works with any log that publishes [C2SP checkpoints](https://c2sp.org/tlog-checkpoint), whatever language or storage it uses.
+
+<CardGroup cols={2}>
+  <Card title="I have a log" icon="git-commit-horizontal" href="/logs/connect">
+    Check the list below and add it to the console.
+  </Card>
+  <Card title="I do not have one" icon="list-checks" href="/journal/overview">
+    The journal creates and signs a log for you. You only send it records.
+  </Card>
+</CardGroup>
+
+## What the log must do
+
+| It must | Why |
+|---|---|
+| Sign a checkpoint with its name, size and root hash | It is what witnesses check and sign |
+| Use an Ed25519 or ML-DSA-44 key in the [signed note](https://c2sp.org/signed-note) format | The witness verifies it before anything else |
+| Build RFC 6962 consistency proofs between two sizes | They show that the history only grew |
+| Never sign a smaller tree, or two trees of the same size | The witness refuses them, and keeps the second case as evidence |
+
+A checkpoint looks like this. The last line is the signature of the log:
+
+```text
+releases.example.org/2026
+1042
+T1X2GdkhUjV3iyufF9b0kVsWFxIU0VI4EpNml2Teci4=
+
+— releases.example.org/2026 PeoiHZ9NgSQZtTmD2bGjPJPY5ILRheDV/gZFSk6v…
+```
+
+<Warning>
+  Witnesses refuse checkpoints with extension lines, the optional text between the root hash and the empty line.
+</Warning>
+
+## Choose the origin
+
+The first line is the origin, the permanent name of the log.
+
+- Start it with a domain that is yours, so that nobody else can claim the same name.
+- Use up to 200 letters, digits, dots, hyphens, underscores, colons and slashes.
+- Do not put personal data in it. Witnesses and their readers see it.
+- If the log will be split by years, put the year in it: `releases.example.org/2026`.
+
+The origin and the key never change. To replace either of them, start another log.
+
+## Decide how often to submit
+
+Witnesses count submissions, not entries. A log that receives a thousand entries an hour and publishes one checkpoint a minute makes 1,440 submissions a day.
+
+| Rhythm | Submissions a day |
+|---|---|
+| Every 10 seconds | 8,640 |
+| Every minute | 1,440 |
+| Every 5 minutes | 288 |
+| Every hour | 24 |
+
+[Plans and billing](/account/plans) has the limits of each plan.

@@ -1,0 +1,53 @@
+---
+title: "Containers"
+description: "The same witness in an image without a shell"
+---
+
+The image has the program, the root certificates and the licences. The process runs as UID 65532, so that account must own the directories that you mount, with permissions `0700`.
+
+## Create the witness
+
+```sh
+docker build -t kuorun .
+
+docker run --rm --network none \
+  -e KUO_STAGE=staging -e KUO_LOG_ORIGIN=releases.example.org/2026 \
+  -v "$STATE:/data/state" -v "$GUARD:/data/guard" -v "$KEYS:/data/keys" \
+  kuorun init-hybrid /data atlas-01 "$LOG_KEY"
+```
+
+`STATE` and `GUARD` belong on volumes that are never restored together. Set `KUO_COUNTER` to a [bucket](/operators/recovery#both-volumes-at-once) that notices it if they are.
+
+## Run it
+
+The source code has `deploy/compose.yaml`, with the recommended limits: a read-only system, no capabilities, 256 MB of memory and `keys` mounted as read only.
+
+```sh
+export KUO_IMAGE=kuorun KUO_LOG_ORIGIN=releases.example.org/2026
+export STATE=/srv/atlas/state GUARD=/srv/atlas/guard
+export KEYS=/srv/atlas/keys LIMITS=/srv/atlas/limits
+
+docker compose -f deploy/compose.yaml up -d
+```
+
+It publishes the port only on `127.0.0.1:8080`. Use the digest of the image that you verified as `KUO_IMAGE`, and not a name that can change.
+
+<Tip>
+  Mount the `LIMITS` directory and not the file inside it. Otherwise a renewed file is not visible.
+</Tip>
+
+## In Production
+
+A container listens outside its own loopback interface, so Production requires `KUO_TLS` or `KUO_MTLS`. For the second, add the file that mounts the certificates and publishes the port on a private address:
+
+```sh
+docker compose -f deploy/compose.yaml -f deploy/compose.production.yaml up -d
+```
+
+## Health
+
+Point the health check of the orchestrator at `kuorun probe livez`.
+
+<Warning>
+  Do not restart the container because `readyz` fails. A restart does not solve maintenance or a temporary fault.
+</Warning>

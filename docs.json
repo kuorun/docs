@@ -1,73 +1,160 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "version": 2,
-  "name": "Mintlify Starter Kit",
-  "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
-  },
-  "favicon": "/favicon.svg",
-  "navigation": {
-    "pages": [
-      {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart"
-        ]
-      }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
+  "theme": "aspen",
+  "name": "Kuorun",
+  "description": "Independent witnesses for transparency logs",
+  "colors": { "primary": "#141414", "light": "#ffffff", "dark": "#141414" },
+  "background": { "color": { "light": "#ffffff", "dark": "#141414" } },
   "logo": {
     "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+    "dark": "/logo/dark.svg",
+    "href": "https://kuo.run"
   },
+  "favicon": {
+    "light": "/logo/favicon-light.svg",
+    "dark": "/logo/favicon-dark.svg"
+  },
+  "fonts": { "family": "Inter", "source": "/fonts/inter.woff2", "format": "woff2" },
+  "icons": { "library": "lucide" },
+  "styling": {
+    "eyebrows": "section",
+    "codeblocks": { "theme": { "light": "min-light", "dark": "min-dark" } }
+  },
+  "api": { "playground": { "display": "none" } },
+  "contextual": { "options": ["copy", "view"] },
+  "search": { "prompt": "Search the documentation" },
   "navbar": {
     "links": [
-      {
-        "label": "Support",
-        "href": "mailto:support@mintlify.com"
-      }
+      { "label": "Website", "href": "https://kuo.run" },
+      { "label": "Plans", "href": "https://kuo.run/?tab=plans" }
     ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
-    }
+    "primary": { "type": "button", "label": "Console", "href": "https://app.kuo.run" }
   },
-  "contextual": {
-    "options": [
-      "copy",
-      "view",
-      "chatgpt",
-      "claude",
-      "perplexity",
-      "mcp",
-      "cursor",
-      "vscode"
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": ["index", "how-it-works", "quickstart", "install", "concepts"]
+          },
+          {
+            "group": "Connect a log",
+            "pages": [
+              "logs/prepare",
+              "logs/connect",
+              "logs/submit",
+              "logs/verify",
+              "logs/quorum",
+              "logs/monitor"
+            ]
+          },
+          {
+            "group": "Record actions",
+            "pages": [
+              "journal/overview",
+              "journal/start",
+              "journal/connect",
+              "journal/prove",
+              "journal/operate"
+            ]
+          },
+          { "group": "Check a proof", "pages": ["proofs"] },
+          {
+            "group": "Your account",
+            "pages": [
+              "account/environments",
+              "account/sign-in",
+              "account/team",
+              "account/plans",
+              "account/service-levels",
+              "account/tickets"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Operators",
+        "groups": [
+          {
+            "group": "Become a witness",
+            "pages": ["operators/overview", "operators/accreditation", "operators/hosted"]
+          },
+          {
+            "group": "Your own servers",
+            "pages": [
+              "operators/install",
+              "operators/containers",
+              "operators/keys",
+              "operators/publish",
+              "operators/connect",
+              "operators/gateway"
+            ]
+          },
+          {
+            "group": "Run it",
+            "pages": [
+              "operators/health",
+              "operators/maintenance",
+              "operators/faults",
+              "operators/recovery",
+              "operators/more-logs",
+              "operators/heartbeat",
+              "operators/observer"
+            ]
+          },
+          {
+            "group": "Serve clients",
+            "pages": ["operators/offers", "operators/earnings", "operators/changes"]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "Witness API",
+            "pages": [
+              "reference/add-checkpoint",
+              "reference/checkpoint",
+              "reference/probes",
+              "reference/log-lists"
+            ]
+          },
+          { "group": "Console API", "pages": ["reference/console-metrics"] },
+          {
+            "group": "Programs",
+            "pages": ["reference/kuorun", "reference/kuorun-journal"]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "reference/environment",
+              "reference/policy",
+              "reference/limits",
+              "reference/files",
+              "reference/metrics"
+            ]
+          },
+          {
+            "group": "Security",
+            "pages": [
+              "security/guarantees",
+              "security/architecture",
+              "security/threat-model",
+              "security/reliability",
+              "security/report"
+            ]
+          }
+        ]
+      }
     ]
   },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
-  }
+  "footer": { "socials": {
+      "x": "https://x.com/getkuorun",
+      "github": "https://github.com/kuorun",
+      "linkedin": "https://www.linkedin.com/company/kuorun/"
+    } },
+  "seo": { "indexing": "navigable" }
 }
