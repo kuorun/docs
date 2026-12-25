@@ -91,6 +91,6 @@ The new host receives the two original volumes.
   </Step>
 </Steps>
 
-Keep the same `KUO_COUNTER`. If a copy of the volumes is still running on the old host, one of the two stops.
+Keep the same `KUO_COUNTER`. Stop the old host first. If a copy of the volumes is still running there, it stops at its next advance of the counter, and until then both can sign.
 
 The limits and tokens are not on those volumes. Copy that directory, or create it again and give the clients their new tokens.

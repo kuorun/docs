@@ -17,7 +17,7 @@ These guarantees hold while three things are true: the program and its host have
 ## What it does not guarantee
 
 - It does not read the entries of a log or decide whether they are correct.
-- It cannot always notice that both volumes went back to the same earlier moment. Without an [outside counter](/operators/recovery#both-volumes-at-once), nothing on the host shows it while the witness is stopped. With one, it shows except for the time since the last advance of the counter, up to a minute, or when the counter goes back too. A witness in that situation could sign a second history.
+- It cannot always notice that both volumes went back to the same earlier moment. Without an [outside counter](/operators/recovery#both-volumes-at-once), nothing on the host shows it while the witness is stopped. With one, it shows except for the time since the last advance of the counter, or when the counter goes back too. That time is about a minute in normal operation. When the place of the counter does not answer it is five minutes at most, because the witness then stops signing until it does. A witness in that situation could sign a second history.
 - It does not protect from whoever controls the host or has the keys. An [observer](/operators/observer) elsewhere can show the contradiction afterwards.
 - It cannot know who is behind each name in your policy.
 

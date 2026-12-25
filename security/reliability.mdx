@@ -14,7 +14,9 @@ The figures come from one Linux workstation on 22 to 24 December 2026, with temp
 | The disk is full or a write fails | 503 without cosignatures. Signing resumes when writes succeed |
 | A disk operation blocks | Probes answer at once. The witness is not ready after ten seconds |
 | Both volumes are restored to the same earlier moment | With an outside counter the witness does not start |
-| A copy of the volumes runs on another host | With an outside counter one of the two stops |
+| A copy of the volumes runs on another host | With an outside counter the first one stops at its next advance, and after five minutes of signing at most when it cannot reach the place |
+| The place of the outside counter stops answering | The witness signs for five minutes at most and continues when it answers |
+| Both volumes are restored to a moment during that outage | The witness does not start |
 | The key service is unreachable, or answers with another key | It recovers after a test signature with both keys, or stays stopped |
 | The clock moves back or ahead | It does not sign until it is right |
 | The log signs two trees of the same size | The second is refused and both are stored |
@@ -22,11 +24,13 @@ The figures come from one Linux workstation on 22 to 24 December 2026, with temp
 | Limits or certificates are renewed | No interruption. An invalid file changes nothing |
 | Disk, key service, clock, outside counter and maintenance fail at random and together | No signature is lost or contradicted |
 
+These are the results of the tests of the program, with local replacements of the cloud services. They are not a commitment for your infrastructure. Before you admit clients, repeat them with [your own volumes, keys and counter](https://github.com/kuorun/kuorun-witness/blob/main/docs/reliability.md#before-production).
+
 ## Measurements
 
 <CardGroup cols={2}>
-  <Card title="351,722 cosignatures">
-    Verified during five minutes of random faults and 963 restarts. None was lost or contradicted.
+  <Card title="478,262 cosignatures">
+    Verified during five minutes of random faults and 1,378 restarts. None was lost or contradicted.
   </Card>
   <Card title="250 kills">
     Of a real process while five logs grew at once. Every start worked without help.

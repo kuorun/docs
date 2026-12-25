@@ -32,7 +32,7 @@ kuorun probe readyz
 | `kuorun_signing_seconds` | Its 99th percentile comes close to what you promised |
 | `kuorun_last_success_seconds` | It is older than the usual interval of the log |
 | `kuorun_clock_behind_seconds` | It is not 0 |
-| `kuorun_counter_behind_seconds` | It is more than 900. The place of the [outside counter](/operators/recovery#both-volumes-at-once) does not answer |
+| `kuorun_counter_behind_seconds` | It is more than 150. The place of the [outside counter](/operators/recovery#both-volumes-at-once) does not answer, and the witness stops signing at 300 |
 | `kuorun_busy_total` | It keeps growing. Clients are being turned away |
 | `kuorun_public_limited_total` | It keeps growing. Logs from lists are being turned away |
 | `kuorun_log_list_read_seconds` | It is more than an hour old. A list cannot be read |

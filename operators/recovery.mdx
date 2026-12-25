@@ -67,12 +67,12 @@ A process or a host that stops at any point needs no recovery when both volumes 
 | Bucket in Amazon S3 | `s3://BUCKET/PATH?region=eu-central-1` |
 | Directory that another host stores | `/mnt/elsewhere` |
 
-The witness compares the number before it starts and advances it once a minute while it signs. Volumes from an earlier moment have an older number and the witness does not start. A copy of the volumes on another host cannot use the same number either, so one of the two stops.
+The witness compares the number before it starts and advances it once a minute while it signs. Volumes from an earlier moment have an older number and the witness does not start. A copy of the volumes on another host cannot use the same number either, so the first host stops at its next advance. Until then both can sign: about a minute after its next signature, and five at most when it cannot reach the place. Stop the first host before you start the other one.
 
 - Give the place another administrator when you can, and never restore it from a copy.
 - A bucket needs `s3:GetObject` and `s3:PutObject` for that path and `s3:ListBucket` for the bucket.
-- The witness needs the place to start, not to sign.
-- The counter advances once a minute. If both volumes go back to a moment after its last advance, nothing shows it and the witness could sign a second history. When you suspect it, compare the last checkpoint with the log and with other witnesses before you start it.
+- The witness does not start without the place. When it stops answering, the witness signs for five minutes at most, stops with the fault `counter` and continues by itself when the place answers.
+- If both volumes go back to a moment after the last advance of the counter, nothing shows it and the witness could sign a second history. That is about one minute in normal operation, and five at most during an outage of the place. When you suspect it, compare the last checkpoint with the log and with other witnesses before you start it.
 
 `the outside counter does not belong to these volumes` means that a later number exists. Look for the original volumes, or for another copy of this witness. `the outside counter is missing` means that its place lost it. Check `KUO_COUNTER` first, compare the last checkpoint with the log and with other witnesses, and create it again with the witness stopped:
 
