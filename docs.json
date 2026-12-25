@@ -151,31 +151,10 @@
       }
     ]
   },
-  "footer": {
-    "links": [
-      {
-        "header": "Kuorun",
-        "items": [
-          { "label": "Website", "href": "https://kuo.run" },
-          { "label": "Plans", "href": "https://kuo.run/?tab=plans" },
-          { "label": "Status", "href": "https://kuo.run/?tab=status" }
-        ]
-      },
-      {
-        "header": "Tools",
-        "items": [
-          { "label": "Check a proof", "href": "https://kuo.run/?tab=proof" },
-          { "label": "Quorum simulator", "href": "https://kuo.run/?tab=lab" }
-        ]
-      },
-      {
-        "header": "Help",
-        "items": [
-          { "label": "Contact", "href": "https://kuo.run/?tab=contact" },
-          { "label": "Report a vulnerability", "href": "https://kuo.run/?tab=contact&topic=security" }
-        ]
-      }
-    ]
-  },
+  "footer": { "socials": {
+      "x": "https://x.com/getkuorun",
+      "github": "https://github.com/kuorun",
+      "linkedin": "https://www.linkedin.com/company/kuorun/"
+    } },
   "seo": { "indexing": "navigable" }
 }

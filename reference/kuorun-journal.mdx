@@ -16,10 +16,10 @@ description: "Every command, variable and address of the journal"
 
 ## Records
 
-| Command | What it does | Ends with |
-|---|---|---|
-| `add` | Stores the JSON object of the standard input | 0, or 2 when it could not store it |
-| `mcp NAME COMMAND [ARG...]` | Runs an MCP server and records what is asked of it | |
+| Command | What it does |
+|---|---|
+| `add` | Stores the JSON object of the standard input. Ends with 0, or with 2 when it could not store it |
+| `mcp NAME COMMAND [ARG...]` | Runs an MCP server and records what is asked of it |
 
 ## Verification
 
@@ -33,11 +33,15 @@ description: "Every command, variable and address of the journal"
 
 ## Variables
 
+<div className="rows defaults">
+
 | Variable | Default | Use |
 |---|---|---|
 | `KUO_STAGE` | | `staging` or `production`, only for `init` |
 | `KUO_JOURNAL_LISTEN` | `127.0.0.1:8090` | Address of the journal, only on the loopback interface |
 | `KUO_JOURNAL_TOKEN` | | Path of the token file, for `add` and `mcp` |
+
+</div>
 
 ## Addresses
 

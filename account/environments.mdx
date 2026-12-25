@@ -1,19 +1,20 @@
 ---
 title: "Staging and Production"
-description: "Two separate networks with their own accounts, keys and witnesses"
+description: "One console and two separate networks, each with its own logs, keys and witnesses"
 ---
+
+You work with both in the same [console](https://app.kuo.run). The selector next to the logo changes from one to the other.
 
 | | Staging | Production |
 |---|---|---|
 | For | Trying, integrating and rehearsing | Your real service |
-| Console | `https://app-staging.kuo.run` | `https://app.kuo.run` |
 | `KUO_STAGE` | `staging` | `production` |
 | Charges | None | Those of your plan |
 | Keys of the witnesses | In files or in AWS KMS | Always in AWS KMS |
 | Service level | As a rehearsal, without credits | The one agreed in each reservation |
 
 <Info>
-  Production opens after the first operators complete their accreditation. Until then the console only offers Staging.
+  Production opens after the first operators complete their accreditation. Until then only Staging can be selected.
 </Info>
 
 ## Nothing is shared

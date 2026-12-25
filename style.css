@@ -631,7 +631,8 @@ html .shiki.shiki.shiki span[style*="#6B737C"] {
   }
 
   /* A name in code and its meaning, one above the other */
-  .mdx-content table:has(td:first-child > code):not(:has(td:nth-child(3))) {
+  .mdx-content table:has(td:first-child > code):not(:has(td:nth-child(3))),
+  .mdx-content .rows table {
     & thead {
       display: none;
     }
@@ -654,10 +655,39 @@ html .shiki.shiki.shiki span[style*="#6B737C"] {
   .mdx-content table td:nth-child(2):not(:last-child) {
     min-width: 72px;
   }
+  .mdx-content .rows td:not(:first-child, :empty) + td:not(:empty) {
+    padding-top: 4px;
+  }
+  .mdx-content .rows td:last-child {
+    color: var(--ink);
+  }
+  .mdx-content .defaults td:last-child {
+    color: inherit;
+  }
+  .mdx-content .defaults td:nth-child(2):not(:empty)::before {
+    content: "Default ";
+    color: var(--faint);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .kd *,
   .mdx-content a.link {
     transition: none;
   }
+}
+
+/* Without the assistant, nor the button that Mintlify adds to a preview */
+#assistant-entry,
+#assistant-entry-mobile,
+#ask-assistant-code-block-button,
+div:has(> .chat-assistant-floating-input),
+.chat-assistant-floating-input,
+button[aria-label="Preview Widget"] {
+  display: none !important;
+}
+
+/* Apart from the links to the other pages, and without the space of that bar */
+#footer {
+  margin-top: 56px;
+  padding-bottom: 40px;
 }

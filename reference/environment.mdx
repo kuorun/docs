@@ -7,6 +7,8 @@ A witness has no configuration file. These variables apply to every command, so 
 
 ## Always
 
+<div className="rows defaults">
+
 | Variable | Default | Meaning |
 |---|---|---|
 | `KUO_STAGE` | `staging` | `staging` or `production` |
@@ -14,7 +16,11 @@ A witness has no configuration file. These variables apply to every command, so 
 | `LISTEN` | `127.0.0.1:8080` | Address of the service |
 | `KUO_COUNTER` | | Where the [outside counter](/operators/recovery#both-volumes-at-once) is kept. A witness that has one does not start without it, and `none` stops using it |
 
+</div>
+
 ## Logs and clients
+
+<div className="rows defaults">
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -24,7 +30,11 @@ A witness has no configuration file. These variables apply to every command, so 
 | `KUO_PUBLIC_MAIN` | | `1` lets the main log submit without a client token |
 | `KUO_READS` | | `1` lets anyone read the last checkpoint of each log |
 
+</div>
+
 ## Limits
+
+<div className="rows defaults">
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -32,6 +42,8 @@ A witness has no configuration file. These variables apply to every command, so 
 | `KUO_PUBLIC_RPM` | `1500` | The same for submissions without a client token, from 2 to 100,000. They are added to those of `KUO_RPM` |
 | `KUO_MAX_INFLIGHT` | `16` | Submissions at the same time, from 1 to 256. One client holds at most half of them when there are several |
 | `KUO_MAX_PER_ADDRESS` | | Connections from each address. Only without a proxy or a balancer in front |
+
+</div>
 
 ## Certificates
 
@@ -44,11 +56,15 @@ The directory has `cert.pem`, `key.pem` and, with `KUO_MTLS`, `peer-ca.pem`. `SI
 
 ## Monitoring and console
 
+<div className="rows defaults">
+
 | Variable | Default | Meaning |
 |---|---|---|
 | `KUO_MONITOR` | | `1` also serves the last checkpoint on the monitor address |
 | `KUO_MONITOR_LISTEN` | `127.0.0.1:8081` | Monitor address, always on the loopback interface |
-| `KUO_PORTAL` | | Console for `pulse` and `sync`: `https://app-staging.kuo.run` or `https://app.kuo.run` |
+| `KUO_PORTAL` | | Console for `pulse` and `sync`: `https://app.kuo.run` |
+
+</div>
 
 ## Heartbeat
 
