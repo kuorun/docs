@@ -3,7 +3,7 @@ title: "Failure tests"
 description: "What has been tested, what was measured and what those figures do not show"
 ---
 
-The figures come from one Linux workstation on 22 to 25 December 2026, with temporary keys, except the one that says otherwise. They are not a commitment.
+The figures come from one Linux computer with temporary keys, except the one that says otherwise. They are not a commitment.
 
 ## Failures that the tests cover
 
@@ -24,22 +24,22 @@ The figures come from one Linux workstation on 22 to 25 December 2026, with temp
 | Limits or certificates are renewed | No interruption. An invalid file changes nothing |
 | Disk, key service, clock, outside counter and maintenance fail at random and together | No signature is lost or contradicted |
 
-These are the results of the tests of the program, with local replacements of the cloud services. They are not a commitment for your infrastructure. Before you admit clients, repeat them with [your own volumes, keys and counter](https://github.com/kuorun/kuorun-witness/blob/main/docs/reliability.md#before-production).
+The tests replace the cloud services with local ones, so your infrastructure can behave in another way. Before you admit clients, repeat them with [your own volumes, keys and counter](https://github.com/kuorun/kuorun-witness/blob/main/docs/reliability.md#before-production).
 
 ## Measurements
 
 <CardGroup cols={2}>
   <Card title="483,921 cosignatures">
-    Verified during five minutes of random faults and 1,468 restarts. None was lost or contradicted. The waits were shortened to milliseconds, so this says nothing about the real times.
+    Verified during five minutes of random faults and 1,468 restarts. None was lost or contradicted. The waits were shortened to milliseconds, so this says nothing about real times.
   </Card>
   <Card title="5 minutes without the counter">
-    What a real process signed, with the real times, while the place of its counter was gone. It signed again 22 seconds after it came back.
+    What a witness signed, with the real times, while the place of its counter was gone. It signed again 22 seconds after it came back.
   </Card>
   <Card title="300 seconds on a real network">
-    What one of our four test witnesses signed when Amazon S3 refused its counter. The other three went on. A network that does not answer was tested only locally.
+    What one of four witnesses signed when Amazon S3 refused its counter. The other three went on. A network that does not answer was tested only on one computer.
   </Card>
   <Card title="250 kills">
-    Of a real process while five logs grew at once. Every start worked without help.
+    Of the process while five logs grew at once. Every start worked without help.
   </Card>
   <Card title="1,481 of 1,500">
     Checkpoints accepted with three of five witnesses during rotating outages. The other 19 were withheld while three were down.
@@ -73,7 +73,7 @@ The programs that two other projects publish were put in front of three witnesse
 | [Tessera](https://github.com/transparency-dev/tessera) 1.0.4 | The log asked for the signatures of each new tree and published it only with the quorum |
 | [Sigsum](https://www.sigsum.org) log server 0.17.0 and tools 1.0.0 | `sigsum-submit` obtained proofs with the quorum and `sigsum-verify` accepted them |
 
-With one witness down both logs continued, and with two down they published nothing new. A second log with the same key and other entries never obtained a signature. The script that repeats it is in the package, as `scripts/interop.sh`.
+With one witness down both logs continued, and with two down they published nothing new. A second log with the same key and other entries never obtained a signature. The script that repeats it is `scripts/interop.sh`, in the source code.
 
 ## What this does not show
 

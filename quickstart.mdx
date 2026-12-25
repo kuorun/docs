@@ -11,7 +11,7 @@ You will create a log and a witness with disposable keys, submit two checkpoints
   <Step title="Create a log and a witness">
     ```sh
     cd "$(mktemp -d)"
-    export KUO_STAGE=staging
+    export KUO_STAGE=staging KUO_LOG_ORIGIN=example.org/log
 
     LOG_KEY=$(kuorun log)
     kuorun fixture > submissions.json
@@ -24,7 +24,7 @@ You will create a log and a witness with disposable keys, submit two checkpoints
       `$LOG_KEY` has a name, a short identifier and the public key in base64, separated by `+`:
 
       ```text
-      staging.kuo.run/log+3dea221d+Ab1yfcosnJmfKChAbfQ8g4I3DMHM3YjmBIhy5MdCewqD
+      example.org/log+8965738d+ARuRv7W2+JPysDBaifupi4bvbkKzGREhhJ10j3qX8pxo
       ```
     </Accordion>
   </Step>
@@ -54,16 +54,16 @@ You will create a log and a witness with disposable keys, submit two checkpoints
       old 1
       qxq38Hx8j+Dv9LpvqlPH5EEukaWZFT6KpOAb7s5beCU=
 
-      staging.kuo.run/log
+      example.org/log
       2
       T1X2GdkhUjV3iyufF9b0kVsWFxIU0VI4EpNml2Teci4=
 
-      — staging.kuo.run/log PeoiHZ9NgSQZtTmD2bGjPJPY5ILRheDV/gZFSk6v…
+      — example.org/log iWVzjWRqnHJDKxD4adyHdYaNYQu5JqGSm7fIi6+UnVJioycOG4hB17vo…
       ```
 
       ```text cosignatures
-      — atlas d1GDbgAAAABrLEwHsyybk4VP54Rwmjk1Wwe5NZD+mEs7NIqdy56o…
-      — atlas 47no+AAAAABrLEwHKo9bOOLaW1nhAQ8cJajvS6c4tgzzrkz8zQJM…
+      — atlas XNp/RwAAAABrLoh/g10Z/+JSKkp07wI1JIFc/JGDITgHCKFltnU6DdJj…
+      — atlas on/Z5gAAAABrLoh/c2NYewI2C0/EO2pHh9LIAAPv0EizCE30QJy+pWZ8…
       ```
     </CodeGroup>
   </Step>

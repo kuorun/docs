@@ -10,15 +10,13 @@ description: "Two small programs without dependencies, built from their source c
 
 You only need them on your own systems. Any software that follows the [C2SP specifications](https://c2sp.org/tlog-witness) can also submit and verify checkpoints.
 
-<Info>
-  The source code will be public under the Apache License 2.0. Until then, [ask for the package](https://kuo.run/?tab=contact&topic=witness).
-</Info>
-
 ## Build from the source code
 
-You need Go 1.26 or later on Linux. From the directory of the package:
+The source code is on [GitHub](https://github.com/kuorun/kuorun-witness), under the Apache License 2.0. You need Go 1.26 or later on Linux:
 
 ```sh
+git clone https://github.com/kuorun/kuorun-witness
+cd kuorun-witness
 go build -trimpath -o kuorun ./cmd/kuorun
 go build -trimpath -o kuorun-journal ./cmd/kuorun-journal
 sudo install -m 0755 kuorun kuorun-journal /usr/local/bin/
