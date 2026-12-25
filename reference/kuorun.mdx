@@ -1,0 +1,70 @@
+---
+title: "kuorun"
+description: "Every command of the witness and the verifier"
+---
+
+```sh
+kuorun help            # Every command
+kuorun help COMMAND    # One of them
+```
+
+`ROOT` is the directory of an installation. The settings come from the [environment](/reference/environment), so use the same ones for every command as for the service. A command ends with 0 when everything went well.
+
+## Installation
+
+| Command | What it does |
+|---|---|
+| `init ROOT NAME LOG_KEY` | Creates a witness with a local Ed25519 key |
+| `init-hybrid ROOT NAME LOG_KEY` | Creates a witness with local Ed25519 and ML-DSA-44 keys |
+| `init-kms ROOT NAME LOG_KEY PINS` | Creates a witness that signs with two AWS KMS keys |
+| `rejoin-kms ROOT NAME LOG_KEY PINS` | Continues a KMS witness on a new host with its two original volumes |
+| `public ROOT` | Prints the raw Ed25519 public key |
+| `prove ROOT CHALLENGE` | Answers an enrolment challenge with the Ed25519 key |
+| `prove-hybrid ROOT CHALLENGE` | Answers an enrolment challenge with both keys |
+| `allocate RESERVATIONS DIR [PREVIOUS]` | Creates the client tokens and the limits file of a witness |
+| `check ROOT` | Compares the client limits with the installation |
+| `doctor ROOT` | Reviews an installation before it goes into service |
+
+## Service
+
+| Command | What it does |
+|---|---|
+| `serve ROOT` | Runs the witness |
+| `serve-recovered ROOT CHECKPOINT` | Runs it only if the state matches an independent checkpoint |
+| `gateway PRIVATE_IP:PORT TLS_DIR` | Forwards submissions to a witness over mutual TLS |
+| `drain ROOT` | Stops admitting work, also after a restart |
+| `resume ROOT` | Admits work again |
+| `accept-clock ROOT` | Accepts a clock behind the current checkpoint |
+| `renew-counter ROOT` | Creates the [outside counter](/operators/recovery#both-volumes-at-once) again after it was lost |
+| `logs ROOT` | Prints every log that the witness follows and its last tree |
+| `unfollow ROOT ORIGIN` | Stops following a log from a list |
+| `follow ROOT ORIGIN` | Continues with a log after `unfollow` |
+| `probe livez` or `probe readyz` | Asks for the health of the local service |
+| `pulse TOKEN_FILE` | Reports the status of the witness to the console |
+| `sync TOKEN_FILE DIR` | Applies the reservations of the console to the client limits |
+
+## Verification
+
+| Command | What it does |
+|---|---|
+| `verify POLICY NOTE` | Checks the cosignatures that a client requires |
+| `observe-init POLICY DIR NOTE` | Starts an independent chain of observations |
+| `observe POLICY DIR NOTE PROOF` | Adds a checkpoint with its consistency proof |
+| `audit-observations POLICY DIR HEAD_ID` | Verifies the chain up to an external reference |
+| `export-observation POLICY DIR` | Prints the last observed checkpoint |
+| `archive-s3 POLICY DIR BUCKET OWNER` | Copies the last observation to immutable storage |
+
+## Heartbeat
+
+| Command | What it does |
+|---|---|
+| `heartbeat-key LOG` | Prints the verifier key of a heartbeat log |
+| `heartbeat LOG WITNESSES` | Submits one checkpoint a minute to each witness of a list |
+
+## Samples
+
+| Command | What it does |
+|---|---|
+| `log` | Creates the key of a sample log in the current directory |
+| `fixture` | Prints two submissions of the sample log |
+| `version` | Prints the version |

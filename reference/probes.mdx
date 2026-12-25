@@ -1,0 +1,32 @@
+---
+title: "Probes and addresses"
+description: "What each address of a witness serves, and to whom"
+---
+
+What `LISTEN` serves depends on its certificates:
+
+| `LISTEN` | Who connects | Serves |
+|---|---|---|
+| Plain HTTP | A proxy on the same host | `POST /add-checkpoint`, `GET /livez`, `GET /readyz` and `GET /metrics` |
+| With `KUO_TLS`, version 1.2 or later | Anyone, or a load balancer | `POST /add-checkpoint` and `GET /readyz` |
+| With `KUO_MTLS`, version 1.3 | A gateway with its own certificate | The same as plain HTTP |
+
+With `KUO_READS=1` the three also have [`GET /ORIGIN_SHA256/checkpoint`](/reference/checkpoint).
+
+The monitor, `KUO_MONITOR_LISTEN`, is always on the loopback interface. It serves probes and metrics when `KUO_TLS`, `KUO_MTLS` or `KUO_MONITOR` is set, and the last checkpoint with `KUO_MONITOR=1`.
+
+## Answers
+
+| Request | 204 | 503 |
+|---|---|---|
+| `GET /livez` | The process answers | |
+| `GET /readyz` | It would sign a valid submission | Maintenance, a fault, a wrong clock or a blocked disk |
+
+The public `/readyz` returns nothing else and repeats its last answer for one second.
+
+## Connections
+
+- A submission has two seconds to arrive, and only takes one of the `KUO_MAX_INFLIGHT` places when it is complete.
+- Submissions with a valid client token arrive in places of their own, so nobody else can hold them with slow uploads.
+- Each witness holds at most 2,048 connections, and the rest wait.
+- `KUO_MAX_PER_ADDRESS` limits those of each address, or of each `/64` network with IPv6. Use it only without a proxy or a balancer in front.

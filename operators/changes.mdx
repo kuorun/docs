@@ -1,0 +1,43 @@
+---
+title: "Change keys or leave"
+description: "Tell your clients in time and end without breaking anybody's quorum"
+---
+
+Clients have your keys in their policy. Removing them takes time, so both changes start with an announcement.
+
+## Change the keys
+
+<Steps>
+  <Step title="Prepare the new witness">
+    Another installation with another name, for the same log. Add it to the console.
+  </Step>
+  <Step title="Announce it">
+    Open the current witness in **Witnesses**, choose **Announce a key change or end of service** and select the new one and the date. The date must respect the notice of your reservations.
+  </Step>
+  <Step title="Keep both in service">
+    Clients see the new keys and add them to their policy. Until the date both must sign.
+  </Step>
+  <Step title="On that date">
+    The reservations move to the new witness and the previous one is retired by itself, as long as the new one reports with the right limits.
+  </Step>
+</Steps>
+
+## End the service
+
+Announce the end with the notice that you agreed. The offer stops accepting reservations at once and the witness must keep signing until that day.
+
+The reservations of the community can end at any time. Tell them anyway, because their quorum may depend on you.
+
+## If a key may be exposed
+
+Do not wait for any notice:
+
+1. Stop the witness.
+2. Retire it in the console and mark that the keys may be compromised.
+3. The reservations end at once and every client receives a notice to remove your key.
+
+It counts as an outage, and it is still the right thing to do.
+
+<Note>
+  Retiring a witness in the console does not remove your key from anybody's policy. Only the clients can do that.
+</Note>

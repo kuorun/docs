@@ -1,0 +1,66 @@
+---
+title: "Policy file"
+description: "Whom you trust and how many signatures you require"
+---
+
+`kuorun verify`, `kuorun-journal verify` and the [page that checks proofs](https://kuo.run/?tab=proof) read the same file.
+
+```json policy.json
+{
+  "Stage": "staging",
+  "Log": "releases.example.org/2026+3dea221d+Ab1yfcos…",
+  "Threshold": 2,
+  "QuorumPostQuantum": 2,
+  "QuorumBoth": 2,
+  "Organizations": {
+    "atlas": ["atlas-01+ea5583a2+ASxHciJF…", "atlas-01+e3b9e8f8+BkirixCX…"],
+    "boreal": ["boreal-eu+5e1232ae+BFjSm/cx…", "boreal-eu+eb94ad3b+Bqm8jHfc…"],
+    "cedar": ["cedar-01+13586431+BJx5aOlH…", "cedar-01+1b0bc049+BmI5tBM0…"]
+  }
+}
+```
+
+<ResponseField name="Stage" type="string">
+  `staging` or `production`.
+</ResponseField>
+<ResponseField name="Log" type="string" required>
+  Verifier key of the log.
+</ResponseField>
+<ResponseField name="Threshold" type="number" required>
+  Organizations that must cosign.
+</ResponseField>
+<ResponseField name="QuorumPostQuantum" type="number">
+  Of them, how many must sign with ML-DSA-44.
+</ResponseField>
+<ResponseField name="QuorumBoth" type="number">
+  Of them, how many must sign with both keys.
+</ResponseField>
+<ResponseField name="Organizations" type="object" required>
+  Each organization with its verifier keys, up to 32 keys in total.
+</ResponseField>
+
+## How it is applied
+
+- An organization has one vote, whatever the number of its keys.
+- A cosignature counts for 24 hours, and clocks may differ by five minutes. The proofs of a journal do not expire.
+- An invalid signature of a known key makes the whole checkpoint invalid, even when there are enough other votes.
+- Signatures of keys that are not in the policy are ignored.
+
+## The C2SP format
+
+The console also exports [C2SP tlog-policy](https://c2sp.org/tlog-policy), which other software understands. Each witness has its submission address after the key. The same rule with hybrid witnesses:
+
+```text policy.txt
+log releases.example.org/2026+3dea221d+Ab1yfcos…
+
+witness atlas-1-ed25519 atlas-01+ef64f607+BB3oOVp3… https://atlas.example.org
+witness atlas-1-mldsa44 atlas-01+3ef68f50+Bl34QyYL… https://atlas.example.org
+group atlas-1 all atlas-1-ed25519 atlas-1-mldsa44
+
+witness boreal-1-ed25519 boreal-eu+5e1232ae+BFjSm/cx… https://boreal.example.net
+witness boreal-1-mldsa44 boreal-eu+eb94ad3b+Bqm8jHfc… https://boreal.example.net
+group boreal-1 all boreal-1-ed25519 boreal-1-mldsa44
+
+group required 2 atlas-1 boreal-1
+quorum required
+```

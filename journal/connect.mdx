@@ -1,0 +1,127 @@
+---
+title: "Connect a program"
+description: "Record each action before it happens, from an agent, a hook or your own code"
+---
+
+The rule is the same in the three cases. First the record, then the action. If the record cannot be stored, the action does not happen.
+
+<Tabs>
+  <Tab title="Agent with MCP">
+    Put `kuorun-journal mcp NAME` in front of the command of the server. This is a common configuration of a client:
+
+    ```json
+    {
+      "mcpServers": {
+        "payments": {
+          "command": "kuorun-journal",
+          "args": ["mcp", "payments", "/usr/local/bin/payments-server", "--region", "eu"],
+          "env": {"KUO_JOURNAL_TOKEN": "/etc/kuorun/journal.token"}
+        }
+      }
+    }
+    ```
+
+    - Each request is recorded before the server sees it. If it cannot be recorded, the program receives an error and the server receives nothing.
+    - Results are recorded afterwards, with the number of their request. A result that cannot be recorded is still delivered, because the action is already done.
+    - Contents over 256 KiB are replaced by their size and their SHA-256.
+    - Messages that two programs could read in different ways are refused, for example one with a repeated name.
+    - Pings, progress and log messages are not recorded.
+
+    It works with servers that speak through their standard input and output.
+  </Tab>
+
+  <Tab title="Hook">
+    Many programs run a command before they act and stop when it ends with the status 2. `kuorun-journal add` reads one JSON object from its standard input and ends with 2 when it could not store it.
+
+    ```sh
+    export KUO_JOURNAL_TOKEN=/etc/kuorun/journal.token
+    printf '%s' "$EVENT" | kuorun-journal add || exit 2
+    ```
+  </Tab>
+
+  <Tab title="Your own code">
+    Send one JSON object and wait for the 201 before you act.
+
+    <CodeGroup>
+      ```sh curl
+      curl --fail --silent --show-error \
+        -H "Authorization: Bearer $(cat /etc/kuorun/journal.token)" \
+        -H "Content-Type: application/json" \
+        -d '{"action": "refund", "order": "A-1042"}' \
+        http://127.0.0.1:8090/records
+      ```
+
+      ```ts TypeScript
+      import { readFile } from "node:fs/promises";
+
+      const token = (await readFile("/etc/kuorun/journal.token", "utf8")).trim();
+
+      /** Stores a record and returns its number. Call it before the action. */
+      export async function record(event: Record<string, unknown>) {
+        const reply = await fetch("http://127.0.0.1:8090/records", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(event),
+          signal: AbortSignal.timeout(5_000),
+        });
+        if (reply.status !== 201) throw new Error(`not recorded, ${reply.status}`);
+        return (await reply.json()).index as number;
+      }
+      ```
+
+      ```python Python
+      import json
+      import pathlib
+      import urllib.request
+
+      TOKEN = pathlib.Path("/etc/kuorun/journal.token").read_text().strip()
+
+
+      def record(event):
+          """Stores a record and returns its number. Call it before the action."""
+          request = urllib.request.Request(
+              "http://127.0.0.1:8090/records",
+              json.dumps(event).encode(),
+              {
+                  "Authorization": f"Bearer {TOKEN}",
+                  "Content-Type": "application/json",
+              },
+          )
+          with urllib.request.urlopen(request, timeout=5) as reply:
+              return json.load(reply)["index"]
+      ```
+    </CodeGroup>
+
+    There is no way to read records over HTTP.
+  </Tab>
+</Tabs>
+
+## What a record can have
+
+One JSON object of up to 256 KiB, in UTF-8 and without repeated names. Write what somebody would need to understand the action later:
+
+```json
+{
+  "action": "refund",
+  "order": "A-1042",
+  "amount": "18.00",
+  "currency": "EUR",
+  "agent": "support-assistant",
+  "reason": "The parcel arrived damaged"
+}
+```
+
+## Secrets
+
+The values of names such as `password`, `token` or `api_key` are stored as `[omitted]`. The list is in `Omit`, in the file `journal.json` of the journal. Case, hyphens and underscores do not matter.
+
+<Warning>
+  The journal looks at names and not at values. A secret inside a sentence is stored as it is.
+</Warning>
+
+## Close the other door
+
+Keep the credentials of the real service with the MCP server or with your application, and not with the program that acts. Otherwise the program could act without passing through the journal.

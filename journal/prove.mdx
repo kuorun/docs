@@ -1,0 +1,47 @@
+---
+title: "Prove an action"
+description: "Export one record as a file that anyone can check without access to your systems"
+---
+
+## Export the proof
+
+Use the number that the journal gave you when it stored the record:
+
+```sh
+kuorun-journal prove ./agents 1042 > refund.tlog-proof
+```
+
+The file has the record, its path in the tree and the checkpoint with its signatures, in the format of [C2SP tlog-proof](https://c2sp.org/tlog-proof). Whoever receives it learns the content of that record and of no other.
+
+A record can be proven as soon as enough witnesses have signed, normally within a minute. A proof does not expire.
+
+## Give it to somebody
+
+They need two files that must reach them by different ways:
+
+| File | Who provides it |
+|---|---|
+| The proof | You |
+| The policy, with the keys of the log and the witnesses | They obtain it themselves, or review its keys with the operators |
+
+If you give them both, they are only trusting you. [Check a proof](/proofs) explains it to the person who receives the file. You can send them that page.
+
+## Check it yourself
+
+```sh
+kuorun-journal verify policy.json refund.tlog-proof
+```
+
+```text
+Record 1042 of logs.example.org/agents
+Written at   2027-01-15T10:20:45.069Z, by the journal
+Witnessed at 2027-01-15T10:21:43Z, by the policy
+
+{"action":"refund","amount":"18.00","order":"A-1042"}
+```
+
+`policy.json` can also be a copy of your `network.json`.
+
+## Keep the proofs that matter
+
+If you remove old content with [`forget`](/journal/operate#remove-old-content), its records cannot be proven again. Export the proofs that you will need before that date. They remain valid.

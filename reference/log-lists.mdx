@@ -1,0 +1,48 @@
+---
+title: "Lists of logs"
+description: "The text format that tells a witness which logs to follow"
+---
+
+`KUO_LOG_LISTS` has one or more HTTPS addresses or absolute paths, separated by spaces. They use the [format of the Witness Network](https://witness-network.org/log-list-format).
+
+```text logs.txt
+logs/v0
+
+vkey example.org/log+a1b2c3d4+AQIDBAUG…
+origin example.org/log/2026
+qpd 1440
+contact ops@example.org
+```
+
+| Line | Meaning |
+|---|---|
+| `vkey` | Verifier key of the log, Ed25519 or ML-DSA-44 |
+| `origin` | First line of its checkpoints, when it is not the name of the key |
+| `qpd` | Submissions that the log may make in a day |
+| `contact` | Who answers for the log |
+
+## Limits
+
+A list has up to 20,000 entries, 8 MiB and 4,096 bytes in each line. A longer one is not read. A witness follows up to 10,000 logs in total.
+
+## When it is read
+
+At the start, when the limits change and every 15 minutes. A server can ask for a shorter time with `Cache-Control: max-age`, down to one minute.
+
+| Change in the list | What the witness does |
+|---|---|
+| A new entry | Follows it |
+| Another `qpd` | Applies it |
+| Another key for the same log | Ignores it and continues with the log as it was |
+| The entry disappears | Continues. With `KUO_LISTED_ONLY=1` it pauses the log after a day |
+| The list cannot be read | Continues with what it knew |
+
+## Allowance
+
+Logs from a list submit without a token, because their signature identifies them. They share `KUO_PUBLIC_RPM`, and each one has its own daily allowance, which it can save for up to a day. A new log starts with one hour of it.
+
+A submission counts once the witness has signed it. Nobody can spend the allowance of a log without its key.
+
+## The list of the console
+
+`GET https://app.kuo.run/api/logs/REFERENCE` has the logs of the clients of one witness. Its address has a reference that only the operator knows, its content is public keys, and it accepts `If-None-Match`.

@@ -1,0 +1,96 @@
+---
+title: "Maintenance"
+description: "Pause the witness, update it and move it to another host"
+---
+
+These commands use the `run` helper of the [installation](/operators/install), because they need the account and the environment of the service. A file written by root could not be read by the witness.
+
+## Pause and resume
+
+```sh
+run drain $ROOT
+```
+
+The witness stops admitting work and finishes what it has. Wait until `kuorun_inflight` is 0, do the work and resume:
+
+```sh
+run resume $ROOT
+```
+
+The pause survives a restart. The console shows it as maintenance, and up to four hours a month do not count against your SLA.
+
+## Update the program
+
+<Steps>
+  <Step title="Pause and stop">
+    ```sh
+    run drain $ROOT
+    sudo systemctl stop kuorun-witness@atlas-01
+    ```
+  </Step>
+  <Step title="Replace the program and review">
+    ```sh
+    sudo install -m 0755 kuorun /usr/local/bin/kuorun
+    run doctor $ROOT
+    ```
+  </Step>
+  <Step title="Start and resume">
+    ```sh
+    sudo systemctl start kuorun-witness@atlas-01
+    run resume $ROOT
+    kuorun probe readyz && echo ready
+    ```
+  </Step>
+</Steps>
+
+Try each version in Staging first. To go back to an earlier version, change only the program and never the data.
+
+Update the witness before its [gateway](/operators/gateway).
+
+## Changes without a pause
+
+| Change | What to do |
+|---|---|
+| Client limits | Nothing. The witness looks for a new file every ten seconds |
+| Certificates | Replace the files and `systemctl reload` |
+| Lists of logs | Nothing. They are read every 15 minutes, or at once with a reload |
+| Environment variables | Pause, restart and resume |
+
+## Replace the host
+
+The new host receives the two original volumes.
+
+<Steps>
+  <Step title="Stop the old one">
+    Check that it cannot start again. Two witnesses with the same keys can sign two histories.
+  </Step>
+  <Step title="Mount both volumes on the new host">
+    With the same owner and permissions.
+  </Step>
+  <Step title="Bring the keys">
+    <Tabs>
+      <Tab title="AWS KMS">
+        There is nothing secret to move. This command writes the `keys` directory again from the same name, log key and [pins](/operators/keys#aws-kms):
+
+        ```sh
+        run rejoin-kms $ROOT atlas-01 "$LOG_KEY" pins.json
+        ```
+
+        It refuses a blank volume, a restored one and any other name, log or key. It never writes in `state` or `guard`.
+      </Tab>
+      <Tab title="Files">
+        Move the `keys` directory over a protected channel, and delete it from the old host.
+      </Tab>
+    </Tabs>
+  </Step>
+  <Step title="Review and start">
+    ```sh
+    run doctor $ROOT
+    sudo systemctl enable --now kuorun-witness@atlas-01
+    ```
+  </Step>
+</Steps>
+
+Keep the same `KUO_COUNTER`. If a copy of the volumes is still running on the old host, one of the two stops.
+
+The limits and tokens are not on those volumes. Copy that directory, or create it again and give the clients their new tokens.

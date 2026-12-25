@@ -1,0 +1,59 @@
+---
+title: "Environment variables"
+description: "Everything that configures a witness"
+---
+
+A witness has no configuration file. These variables apply to every command, so use the same values for `kuorun doctor` as for the service.
+
+## Always
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `KUO_STAGE` | `staging` | `staging` or `production` |
+| `KUO_LOG_ORIGIN` | `staging.kuo.run/log` in Staging | First line of the checkpoints of the main log. Required in Production |
+| `LISTEN` | `127.0.0.1:8080` | Address of the service |
+| `KUO_COUNTER` | | Where the [outside counter](/operators/recovery#both-volumes-at-once) is kept. A witness that has one does not start without it, and `none` stops using it |
+
+## Logs and clients
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `KUO_LOG_LISTS` | | [Lists](/reference/log-lists) with more logs to follow, separated by spaces |
+| `KUO_LISTED_ONLY` | | `1` pauses a log a day after it leaves every list |
+| `KUO_CLIENTS` | | File with the [client limits](/reference/limits). Production requires it, `KUO_LOG_LISTS` or `KUO_PUBLIC_MAIN` |
+| `KUO_PUBLIC_MAIN` | | `1` lets the main log submit without a client token |
+| `KUO_READS` | | `1` lets anyone read the last checkpoint of each log |
+
+## Limits
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `KUO_RPM` | `1500` | Submissions in any 60 seconds, from 1 to 100,000. Without it, a limits file that names the witness sets its own total |
+| `KUO_PUBLIC_RPM` | `1500` | The same for submissions without a client token, from 2 to 100,000. They are added to those of `KUO_RPM` |
+| `KUO_MAX_INFLIGHT` | `16` | Submissions at the same time, from 1 to 256. One client holds at most half of them when there are several |
+| `KUO_MAX_PER_ADDRESS` | | Connections from each address. Only without a proxy or a balancer in front |
+
+## Certificates
+
+| Variable | Meaning |
+|---|---|
+| `KUO_TLS` | Directory with the certificate of a public listener. `LISTEN` then serves HTTPS |
+| `KUO_MTLS` | Directory with the certificates of a private listener for a [gateway](/operators/gateway). It cannot be combined with `KUO_TLS` |
+
+The directory has `cert.pem`, `key.pem` and, with `KUO_MTLS`, `peer-ca.pem`. `SIGHUP` reads them again.
+
+## Monitoring and console
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `KUO_MONITOR` | | `1` also serves the last checkpoint on the monitor address |
+| `KUO_MONITOR_LISTEN` | `127.0.0.1:8081` | Monitor address, always on the loopback interface |
+| `KUO_PORTAL` | | Console for `pulse` and `sync`: `https://app-staging.kuo.run` or `https://app.kuo.run` |
+
+## Heartbeat
+
+| Variable | Meaning |
+|---|---|
+| `KUO_PUBLIC_TARGETS` | `1` only connects to public addresses, which keeps a list written by others out of your own network |
+
+Under systemd the process also reads `NOTIFY_SOCKET` and `WATCHDOG_USEC`. Installations with AWS KMS use the [default credentials](https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html) of the AWS SDK.

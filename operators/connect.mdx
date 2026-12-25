@@ -1,0 +1,85 @@
+---
+title: "Connect to the console"
+description: "Reports, limits and the logs of your clients, once for each witness"
+---
+
+After this, a new client needs nothing from you. The witness signs without the console, so you can also skip it and [manage the limits yourself](#manage-the-limits-yourself).
+
+## Add the witness
+
+<Steps>
+  <Step title="Identify your organization">
+    In **Witnesses**, choose **Add witness** and write the name of the operator. Clients see it and it cannot be changed from the console.
+  </Step>
+  <Step title="Prove that you control the keys">
+    Create a challenge and sign it with `prove-hybrid`. See [Keys](/operators/keys#prove-that-you-control-them).
+  </Step>
+  <Step title="Store the token">
+    The console shows a token once. It only identifies the reports of this witness.
+
+    ```sh
+    sudo install -m 0600 /dev/stdin /etc/kuorun/atlas-01.token
+    ```
+
+    Paste it and press <kbd>Ctrl</kbd>+<kbd>D</kbd>.
+  </Step>
+  <Step title="Add four lines to the environment">
+    The console shows them with their values:
+
+    ```ini /etc/kuorun/atlas-01.env
+    KUO_PORTAL=https://app-staging.kuo.run
+    KUO_CLIENTS=/var/lib/kuorun/atlas-01/limits/current/limits.json
+    KUO_LOG_LISTS=https://app-staging.kuo.run/api/logs/REFERENCE
+    KUO_READS=1
+    ```
+  </Step>
+  <Step title="Start both timers">
+    ```sh
+    sudo systemctl restart kuorun-witness@atlas-01
+    sudo systemctl enable --now kuorun-pulse@atlas-01.timer kuorun-sync@atlas-01.timer
+    ```
+
+    The console shows the first report within a minute.
+  </Step>
+</Steps>
+
+<Frame>
+  <img className="block dark:hidden" src="/images/witness-light.png" alt="A witness in the console with its availability, activity and keys" />
+  <img className="hidden dark:block" src="/images/witness-dark.png" alt="A witness in the console with its availability, activity and keys" />
+</Frame>
+
+## What each timer does
+
+| Unit | Every minute |
+|---|---|
+| `kuorun-pulse@` | Reports the status, the load and the version |
+| `kuorun-sync@` | Reads the accepted reservations and renews the limits. The witness applies them without a restart |
+
+## What the console can and cannot do
+
+It decides which logs the witness serves and how much each client can submit. It cannot make the witness sign something that the log did not sign, or that contradicts what it already signed. If the console does not answer, the last limits stay in force.
+
+The client tokens are created on your host and the console never receives them.
+
+`KUO_RPM` and `KUO_PUBLIC_RPM` are ceilings of your own. Leave them out to follow the total of your offer.
+
+## Manage the limits yourself
+
+Leave `kuorun-sync@` disabled and download the reservations from the console. They have no credentials.
+
+```sh
+LIMITS=/var/lib/kuorun/atlas-01/limits
+run allocate /tmp/reservations-atlas-01.json $LIMITS/first
+sudo -u kuorun ln -sfn first $LIMITS/current
+```
+
+The directory has `limits.json` and one file for each reservation with the token of that client. Give each client only its own.
+
+For every later change, name the directory in use as the last argument to keep its tokens. Without it, all of them are replaced.
+
+```sh
+run allocate /tmp/reservations-atlas-01.json $LIMITS/second $LIMITS/current
+sudo -u kuorun ln -sfn second $LIMITS/current
+```
+
+While there are no reservations the directory has a `calibration` token for you, admitted once a minute. Use it to submit a real checkpoint and measure your capacity.

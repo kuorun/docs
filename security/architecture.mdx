@@ -1,0 +1,81 @@
+---
+title: "Architecture"
+description: "How a witness keeps its promise when processes, disks and copies fail"
+---
+
+import { Volumes } from "/snippets/diagrams.jsx";
+
+A cosignature states that a checkpoint is the largest tree that the witness has seen for a log at a given time. It is only useful if the witness does not contradict it, so most of the program deals with keeping that promise while processes, disks and copies fail. It relies on an intact host, on keys that are used nowhere else and on evidence that did not go back unnoticed. The [limits](/security/guarantees#what-it-does-not-guarantee) say what is left out.
+
+## The life of a submission
+
+<Steps>
+  <Step title="Admission">
+    The whole submission is received before it takes one of the places. During maintenance or a fault it is refused.
+  </Step>
+  <Step title="Limits">
+    The client is identified by its token, or the log by its signature.
+  </Step>
+  <Step title="Verification">
+    The signature of the log and the consistency proof against the accepted checkpoint.
+  </Step>
+  <Step title="Clock">
+    The time cannot be earlier than that of the last cosignature.
+  </Step>
+  <Step title="Signature">
+    Every key signs, and the result is verified again as a whole.
+  </Step>
+  <Step title="Storage">
+    The new state is written to both volumes.
+  </Step>
+  <Step title="Answer">
+    The cosignatures are sent to the client.
+  </Step>
+</Steps>
+
+From the third step to the sixth, each log has one submission at a time. If anything fails before the last one, the client receives no signature.
+
+## Two volumes
+
+<Volumes />
+
+The marker in `guard` is the SHA-256 of the log key, the witness keys and the accepted checkpoint. An update has three steps, and each of them writes a temporary file, syncs it, renames it and syncs the directory.
+
+| Step | File | Contents |
+|---|---|---|
+| 1 | `guard/next` | Marker of the accepted checkpoint, followed by the one of its replacement |
+| 2 | `state/latest` | The replacement |
+| 3 | `guard/head` | Marker of the replacement |
+
+When the witness starts, it compares both volumes:
+
+| State | Result |
+|---|---|
+| Matches the marker | Starts |
+| Is the replacement in `guard/next`, and the marker is its predecessor | Finishes the third step and starts |
+| Anything else | Refuses to start and changes nothing |
+
+An older state does not match a marker that stayed in place. While it runs, the witness also remembers the marker of its last checkpoint. If both volumes go back together, it notices and stops signing. When that happens while it is stopped, only a [number kept outside the host](/operators/recovery#both-volumes-at-once) can show it, and a step back of less than a minute can go unnoticed. Without that number, the witness would start from the earlier state.
+
+## Many logs
+
+One witness can follow many logs with the same keys. Each one has its own state, its own marker and its own turn, so a slow client or an operation on disk only delays its own log. When the evidence of one does not match, only that log is closed.
+
+## Faults
+
+A fault stops the signing without stopping the process. Probes and metrics keep answering.
+
+| Fault | Recovery |
+|---|---|
+| `storage` | Automatic. It retries after 1 to 30 seconds, verifies the state again and completes a write on both volumes |
+| `custody` | Automatic. The same, and both keys must complete a test signature |
+| `clock` | Automatic, when the clock agrees with AWS KMS again |
+| `integrity` | None. Somebody has to investigate and restart the process, which repeats every check |
+
+## The clock
+
+If the clock moves back, a new signature would state that the witness saw a larger tree at an earlier time, so it waits. A clock that is ahead is worse, because the log would stop until that time arrives. With AWS KMS every signature is also a reading of another clock. When both differ by more than a minute, the witness discards the signature.
+
+## Stricter than the protocol
+
+The witness refuses checkpoints with extension lines. It would be signing text that nobody here reads, and some clients reject it.

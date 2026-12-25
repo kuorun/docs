@@ -1,0 +1,51 @@
+---
+title: "kuorun-journal"
+description: "Every command, variable and address of the journal"
+---
+
+`DIR` is the directory of a journal.
+
+## Journal
+
+| Command | What it does |
+|---|---|
+| `init DIR LOG` | Creates a journal and prints the verifier key of its log |
+| `key DIR` | Prints the verifier key again |
+| `serve DIR` | Stores records and submits their checkpoints |
+| `forget DIR DATE` | Removes the content of the days before a date, as in `2027-01-31` |
+
+## Records
+
+| Command | What it does | Ends with |
+|---|---|---|
+| `add` | Stores the JSON object of the standard input | 0, or 2 when it could not store it |
+| `mcp NAME COMMAND [ARG...]` | Runs an MCP server and records what is asked of it | |
+
+## Verification
+
+| Command | What it does |
+|---|---|
+| `prove DIR NUMBER` | Prints the proof of a record |
+| `verify POLICY PROOF` | Checks a proof with your own policy |
+| `check DIR [CHECKPOINT]` | Reads every record and looks for changes |
+
+`verify` ends with 0 only when the record, the log and enough witnesses are right.
+
+## Variables
+
+| Variable | Default | Use |
+|---|---|---|
+| `KUO_STAGE` | | `staging` or `production`, only for `init` |
+| `KUO_JOURNAL_LISTEN` | `127.0.0.1:8090` | Address of the journal, only on the loopback interface |
+| `KUO_JOURNAL_TOKEN` | | Path of the token file, for `add` and `mcp` |
+
+## Addresses
+
+| Request | Answer |
+|---|---|
+| `POST /records` | 201 with `index` and `hash` when the record is on the disk |
+| `GET /livez` | Answers while the process runs |
+| `GET /readyz` | Fails when the last write failed, or when a record has waited more than five minutes for its signatures |
+| `GET /metrics` | [Metrics](/reference/metrics#journal) in Prometheus format |
+
+`POST /records` needs the token as `Authorization: Bearer`, `Content-Type: application/json` and one JSON object of up to 256 KiB.

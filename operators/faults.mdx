@@ -1,0 +1,65 @@
+---
+title: "Faults"
+description: "What stops the signing, what recovers without help and what needs a person"
+---
+
+A witness in a fault keeps answering probes and stops signing. It signs again only when it can check its state and its keys.
+
+| `kuorun_fault` | Usual cause | Recovers alone | What to do |
+|---|---|---|---|
+| `storage` | The volume is full or returns errors | Yes | Free space or repair it |
+| `custody` | The key service does not answer or a permission was removed | Yes | Restore the access |
+| `clock` | The clock and AWS KMS differ by more than a minute | Yes | Synchronize the clock |
+| `integrity` | The state and its marker differ, the [outside counter](/operators/recovery#both-volumes-at-once) belongs to other volumes, or the key service answered with another key | **No** | Keep both volumes as they are and follow [Recovery](/operators/recovery) |
+
+<Warning>
+  Do not delete or edit anything in `state` or `guard` to make a fault disappear. Those files are the evidence of what the witness signed.
+</Warning>
+
+## The clock is late
+
+A cosignature says which was the largest tree at a given time, so the witness never signs with an earlier time than the last one. `kuorun_clock_behind_seconds` shows the difference.
+
+A small correction solves itself. If the last signature was dated in the future by mistake, correct the clock, tell your clients and accept it:
+
+```sh
+run accept-clock $ROOT
+```
+
+The decision is only valid for the current checkpoint.
+
+## A log showed two histories
+
+`guard/conflicts` has both checkpoints, signed by the log. Anyone with its public key can check them.
+
+1. Copy the files to another place.
+2. Send them to your clients, to the log and to the other witnesses.
+3. Compare any explanation with what other witnesses saw.
+
+The witness continues with the history that it had accepted.
+
+## A log is closed
+
+The evidence of one log from a list does not match, or one of its files cannot be read. The other logs continue. `run doctor $ROOT` names it.
+
+If its files could not be read, it opens again at the next start when they can. If they do not match, follow [Recovery](/operators/recovery) for its two directories, below `state/logs` and `guard/logs`.
+
+## Common questions
+
+<AccordionGroup>
+  <Accordion title="readyz answers 503 and there is no fault">
+    Check that it is not in maintenance, with `kuorun_maintenance`, and that the clock is right. A disk operation that takes more than ten seconds also gives a 503.
+  </Accordion>
+  <Accordion title="A client receives 401">
+    Its token is from another version of the limits or from the other environment. Compare it with the file of its reservation.
+  </Accordion>
+  <Accordion title="A client receives 404">
+    The log is not on your lists yet, or you stopped following it. `run logs $ROOT` prints every log and its last signature.
+  </Accordion>
+  <Accordion title="A client always receives 409">
+    It does not read the size in the body. It must build the proof from that size.
+  </Accordion>
+  <Accordion title="Many 503 with Retry-After">
+    The disk does not keep up or a client sends too much at once. `kuorun doctor` measures the disk, and `kuorun_busy_total` counts the rejections.
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,46 @@
+---
+title: "Concepts"
+description: "The words that these pages use"
+---
+
+## The log
+
+| Term | Meaning |
+|---|---|
+| **Transparency log** | A list where entries are only added. Its hashes form a Merkle tree, so any change to an old entry can be seen |
+| **Entry** | What you store in the log. It never leaves your systems |
+| **Origin** | The name of the log and the first line of its checkpoints, such as `releases.example.org/2026`. It is a name and never used as an address |
+| **Checkpoint** | A signed text with the origin, the size of the tree and its root hash |
+| **Root hash** | One hash that depends on every entry of the tree |
+| **Consistency proof** | A few hashes that show that a larger tree contains a smaller one without changes |
+| **Inclusion proof** | A few hashes that show that one entry is in a tree |
+
+## The witnesses
+
+| Term | Meaning |
+|---|---|
+| **Witness** | A service that signs the checkpoints of a log only while its history grows |
+| **Operator** | The organization that runs a witness or holds its keys |
+| **Cosignature** | The signature that a witness adds to a checkpoint, with its time |
+| **Hybrid witness** | One that signs with Ed25519 and ML-DSA-44, always with both |
+| **Verifier key** | A public key with its name and a short identifier, as in `name+a1b2c3d4+AQID…` |
+| **Accredited operator** | One whose organization, key custody and service Kuorun has reviewed. It says nothing about the content of your log |
+| **Heartbeat** | A small public log that submits one checkpoint a minute to show that a witness signs |
+
+## The client
+
+| Term | Meaning |
+|---|---|
+| **Policy** | The file with the keys you trust and how many organizations must sign |
+| **Quorum** | The organizations that your policy requires for each checkpoint |
+| **Margin** | Active operators beyond the quorum. With a margin of 0, one more outage leaves you without it |
+| **Reservation** | The capacity that an operator keeps for you, in submissions per minute |
+| **Client token** | A secret that some witnesses ask for to know who submits. It does not sign anything |
+
+## The journal
+
+| Term | Meaning |
+|---|---|
+| **Journal** | A private log on your host with what a program does |
+| **Record** | One action, a JSON object with its number, its time and a random salt |
+| **Proof** | A `.tlog-proof` file with one record, its path in the tree and the signatures |

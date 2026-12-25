@@ -1,0 +1,83 @@
+---
+title: "Start a journal"
+description: "Create the log, connect it to its witnesses and store the first record"
+---
+
+**You need** the `kuorun-journal` program. See [Install the programs](/install).
+
+<Steps>
+  <Step title="Create it">
+    ```sh
+    export KUO_STAGE=staging
+    kuorun-journal init ./agents logs.example.org/agents
+    ```
+
+    It creates the `agents` directory with the key of the log and prints its verifier key:
+
+    ```text
+    logs.example.org/agents+88a5d137+AUYRJgApHcrpRNetqs72oBV3VeBAPvoHZ56DewAowkCd
+    ```
+
+    Use a domain that is yours. The name cannot change later.
+  </Step>
+
+  <Step title="Reserve its witnesses">
+    [Add the log to the console](/logs/connect) with that name and that verifier key, and reserve witnesses that follow several logs. They recognise the journal by its signature.
+  </Step>
+
+  <Step title="Download the network file">
+    In **Logs**, open **Export trust policy**, choose **kuorun-journal** and save the file as `agents/network.json`. It has your policy and the address of each witness.
+
+    ```json agents/network.json
+    {
+      "Policy": {
+        "Stage": "staging",
+        "Log": "logs.example.org/agents+88a5d137+AUYRJgAp…",
+        "Threshold": 1,
+        "QuorumPostQuantum": 1,
+        "QuorumBoth": 1,
+        "Organizations": {
+          "atlas": ["atlas-01+ea5583a2+ASxHciJF…", "atlas-01+e3b9e8f8+BkirixCX…"]
+        }
+      },
+      "Witnesses": [
+        {"name": "atlas-1", "url": "https://atlas.example.org"}
+      ]
+    }
+    ```
+
+    Confirm the keys through another channel, and require [more than one organization](/logs/quorum) before you depend on it. While the file is missing, the journal stores and signs, and its records wait for their signatures.
+  </Step>
+
+  <Step title="Run it">
+    ```sh
+    kuorun-journal serve ./agents &
+    ```
+
+    It listens on `127.0.0.1:8090` and never on another interface.
+  </Step>
+
+  <Step title="Store a record">
+    ```sh
+    export KUO_JOURNAL_TOKEN=$PWD/agents/token
+    echo '{"action": "refund", "order": "A-1042", "amount": "18.00"}' | kuorun-journal add
+    ```
+
+    ```json
+    {"index":0,"hash":"6KEiCshKnIiZvqbLHeRzrwOjJfjzX3X8/KRF0bryXH8="}
+    ```
+
+    The answer arrives when the record is on the disk. Keep the `index` next to the order in your own system. It is what you need to [prove it](/journal/prove).
+  </Step>
+</Steps>
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Connect a program" icon="plug" href="/journal/connect">
+    Model Context Protocol, hooks and HTTP.
+  </Card>
+  <Card title="Put it in service" icon="server" href="/journal/operate">
+    Its own account, metrics, copies and retention.
+  </Card>
+</CardGroup>

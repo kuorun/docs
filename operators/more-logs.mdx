@@ -1,0 +1,43 @@
+---
+title: "Many logs"
+description: "Follow the logs of your clients from a list, and stop following them"
+---
+
+A witness has one main log, the one of `KUO_LOG_ORIGIN`, and can follow up to 10,000 with the same keys. The rest come from lists.
+
+## Follow a list
+
+```ini /etc/kuorun/atlas-01.env
+KUO_LOG_LISTS=https://app.kuo.run/api/logs/REFERENCE
+```
+
+The console gives you an address with the logs of all your clients. You can add others, separated by spaces, or the path of a file of your own. See the [format](/reference/log-lists).
+
+New entries go into service by themselves. With the console timers it takes about two minutes. Any other list is read every 15 minutes, or at once with `systemctl reload`.
+
+Whoever controls a list can add logs to your witness, up to the limits that you set. They cannot change the key of one that you already follow.
+
+## See and stop
+
+```sh
+run logs $ROOT                          # Every log, its size and its last signature
+run unfollow $ROOT example.org/log      # Stop following one
+run follow $ROOT example.org/log        # Continue with it later
+```
+
+They take effect at once. The witness keeps the last checkpoint of the log and continues from it. A list alone never brings back a log that you ended.
+
+With `KUO_LISTED_ONLY=1` the witness pauses by itself the logs that have been out of every list for a day.
+
+## Limits
+
+| Variable | Limits |
+|---|---|
+| `KUO_PUBLIC_RPM` | The submissions per minute of all the logs from lists together |
+| `qpd` in the list | The submissions a day of each log |
+
+One log can use a quarter of `KUO_PUBLIC_RPM` at once, so none of them can take the place of the rest.
+
+## Space
+
+With 10,000 logs, count on 40 MB in `state` and 160 MB in `guard`. Each log has up to seven files and directories in `guard`, so check that a small volume has enough inodes.

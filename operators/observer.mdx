@@ -1,0 +1,54 @@
+---
+title: "Observer"
+description: "An independent chain of checkpoints, for the day when a witness has to prove its last state"
+---
+
+An observer answers a question that a witness cannot answer about itself: which was its latest state? Run it with a different administration from the witness. It needs no private keys.
+
+## Start the chain
+
+Write a [policy file](/reference/policy) and verify the first checkpoint through another channel.
+
+```sh
+kuorun observe-init policy.json chain first.checkpoint
+```
+
+It creates the directory `chain` and prints the identifier of the first record. Store that identifier on another system.
+
+## Add each checkpoint
+
+```sh
+kuorun observe policy.json chain next.checkpoint proof.json
+```
+
+`proof.json` is a JSON list with the hashes of the consistency proof in base64. The observer verifies the signatures, their age, the proof and the order. Each record names the previous one.
+
+## Audit it
+
+```sh
+kuorun audit-observations policy.json chain IDENTIFIER
+```
+
+Use the last identifier that you stored elsewhere. Anyone with access to the directory could replace its last record, and this shows it.
+
+## Use it to recover a witness
+
+```sh
+kuorun export-observation policy.json chain > latest.checkpoint
+```
+
+[Recovery](/operators/recovery) explains how to start a witness against that checkpoint.
+
+## Keep copies that nobody can delete
+
+```sh
+kuorun archive-s3 policy.json chain kuorun-staging-atlas 000000000000
+```
+
+It copies the last record to Amazon S3 in `eu-central-1` and prints its key and version.
+
+- The bucket is called `kuorun-STAGE-NAME` and belongs to the account in the command. Use a different account from the witness.
+- [Object Lock](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html) must be enabled in `COMPLIANCE` mode for 90 days or more. The command checks it first.
+- The identity needs `s3:GetBucketObjectLockConfiguration` on the bucket and `s3:PutObject` on `checkpoints/*`.
+
+Only the last record is copied, so run it after each observation.

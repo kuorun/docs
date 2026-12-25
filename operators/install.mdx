@@ -1,0 +1,116 @@
+---
+title: "Install on Linux"
+description: "A witness as a systemd service, with two volumes and an account without privileges"
+---
+
+## Before you start
+
+- **The key of the log.** Obtain it through a trusted channel, not from the log itself. The name in the key must be the first line of its checkpoints.
+- **A permanent name**, such as `atlas-01`. It is part of the keys of the witness.
+- **Two volumes**, one for `state` and one for `guard`. They must never be restored together. Do not share their disks with other busy programs.
+- **A place outside the host** for the [counter](/operators/recovery#both-volumes-at-once), which shows if both volumes were restored together. A bucket or a directory of another host.
+- **A synchronized clock**, with the service that waits for it at the start, such as `chrony-wait` or `systemd-time-wait-sync`.
+- **Where the keys will be.** See [Keys](/operators/keys). In Production they are in AWS KMS.
+
+## Install
+
+<Steps>
+  <Step title="Prepare the host">
+    From the directory of the [package](/install), after building `kuorun`:
+
+    ```sh
+    sudo useradd --system --home-dir /var/lib/kuorun --shell /usr/sbin/nologin kuorun
+    sudo install -m 0755 kuorun /usr/local/bin/kuorun
+    sudo install -m 0644 deploy/systemd/* /etc/systemd/system/
+    sudo install -d -m 0755 /etc/kuorun
+    sudo install -m 0600 deploy/witness.env.example /etc/kuorun/atlas-01.env
+    sudo install -d -m 0700 -o kuorun -g kuorun /var/lib/kuorun/atlas-01
+    ```
+  </Step>
+
+  <Step title="Set the environment">
+    Edit `/etc/kuorun/atlas-01.env`. Set these values. [Environment variables](/reference/environment) has the rest:
+
+    ```ini /etc/kuorun/atlas-01.env
+    KUO_STAGE=staging
+    KUO_LOG_ORIGIN=releases.example.org/2026
+    KUO_COUNTER=s3://BUCKET/witnesses?region=eu-central-1
+    ```
+  </Step>
+
+  <Step title="Mount the volumes">
+    At these two paths, owned by `kuorun` and with permissions `0700`:
+
+    ```text
+    /var/lib/kuorun/atlas-01/state
+    /var/lib/kuorun/atlas-01/guard
+    ```
+  </Step>
+
+  <Step title="Create the witness">
+    Run it with the account and the environment of the service. This helper is used in the rest of these pages:
+
+    ```sh
+    ROOT=/var/lib/kuorun/atlas-01
+    run() {
+      sudo -u kuorun env KUO_STAGE=staging \
+        KUO_LOG_ORIGIN=releases.example.org/2026 \
+        "KUO_COUNTER=s3://BUCKET/witnesses?region=eu-central-1" kuorun "$@"
+    }
+
+    run init-hybrid $ROOT atlas-01 "$LOG_KEY"
+    ```
+
+    It prints the verifier keys. Give them to your clients through a channel that they can authenticate.
+
+    <Warning>
+      Never run it again on an existing installation.
+    </Warning>
+  </Step>
+
+  <Step title="Review it">
+    ```sh
+    run doctor $ROOT
+    ```
+
+    ```text
+    OK    keys is private
+    OK    state is private
+    OK    guard is private
+    OK    state has 4077 MiB free
+    OK    state completes a durable write in 2ms
+    OK    guard has 4077 MiB free
+    OK    guard completes a durable write in 2ms
+    OK    installation belongs to releases.example.org/2026
+    OK    keys can be read
+    OK    state and marker match
+    OK    the outside counter can be read and starts with the witness
+    WARN  no client limits, set KUO_CLIENTS before accepting reservations
+    OK    listener 127.0.0.1:8080 is allowed in staging
+    ```
+
+    `doctor` checks permissions, volumes, write times, keys, continuity, the clock, limits, certificates and the address. It does not sign checkpoints or change the state. It ends with an error if something has to be corrected.
+  </Step>
+
+  <Step title="Start it">
+    ```sh
+    sudo systemctl enable --now kuorun-witness@atlas-01
+    kuorun probe readyz && echo ready
+    ```
+  </Step>
+</Steps>
+
+## Several witnesses on one host
+
+Each one is another instance of the service, with its own name, environment file, volumes and `LISTEN` address. If they use certificates or the monitor, give each one its own `KUO_MONITOR_LISTEN` too.
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Publish the service" icon="globe" href="/operators/publish">
+    An HTTPS address that only accepts submissions.
+  </Card>
+  <Card title="Connect it to the console" icon="plug" href="/operators/connect">
+    Reports, limits and the logs of your clients.
+  </Card>
+</CardGroup>

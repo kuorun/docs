@@ -1,0 +1,71 @@
+---
+title: "How it works"
+description: "What a witness signs, what a quorum gives you and what neither of them proves"
+---
+
+import { Histories, Network } from "/snippets/diagrams.jsx";
+
+A transparency log is a list that only grows. Its owner summarises it in a **checkpoint**, a short signed text with the size of the list and one hash of everything in it. If somebody changes or removes an old entry, the hash changes.
+
+That leaves one problem. Whoever runs the log could show one history to you and another one to somebody else, each with a valid signature.
+
+<Histories />
+
+A **witness** solves it. It is an independent organization that remembers the last checkpoint it signed for each log and only signs the next one if it extends that history.
+
+## From a checkpoint to a decision
+
+<Steps>
+  <Step title="Your log signs a checkpoint">
+    It has the name of the log, its size and the root hash of its tree.
+  </Step>
+  <Step title="You submit it to each witness">
+    With a consistency proof, a few hashes that show that the new tree contains the previous one.
+  </Step>
+  <Step title="Each witness checks it and signs">
+    It verifies the signature of the log and the proof, stores the new state on two volumes and only then returns its cosignature.
+  </Step>
+  <Step title="Your client counts organizations">
+    It verifies every signature with the keys you chose. If enough organizations signed, it accepts the new state. If not, it stays on the last one it verified.
+  </Step>
+</Steps>
+
+<Network />
+
+## The quorum
+
+A single witness proves little, because it can fail or lie. The strength comes from asking several organizations and requiring enough of them. More than half is the minimum, and it only covers outages. To cover dishonest organizations as well you have to require more.
+
+| Policy | Outages it withstands | Dishonest organizations it withstands |
+|---|---|---|
+| 2 of 3 | 1 | 0 |
+| 3 of 4 | 1 | 1 |
+| 3 of 5 | 2 | 0 |
+| 4 of 5 | 1 | 2 |
+
+One organization has one vote, however many witnesses it runs. [Choose a quorum](/logs/quorum) explains how to decide.
+
+## Two signatures
+
+Most witnesses of the network are **hybrid**. They sign each checkpoint twice, with Ed25519 and with ML-DSA-44, an algorithm designed to resist quantum computers. A hybrid witness returns both signatures or none.
+
+ML-DSA-44 only counts if your policy requires it, and it protects the signature of the witness, not your whole system.
+
+## Who does what
+
+| Party | Does | Never does |
+|---|---|---|
+| Your log | Stores the entries, signs checkpoints and builds the proofs | |
+| Witness operator | Checks consistency and signs with its own keys | Reads your entries |
+| Kuorun | Runs the directory, the console, reservations and measurements | Holds the keys of the witnesses or decides whom you trust |
+| Your client | Holds the policy and verifies the signatures | Asks Kuorun whether something is valid |
+
+Witnesses work without the console. If it is not available, they keep checking and signing with the last limits they received.
+
+## What it does not prove
+
+- **That an entry is true.** A witness sees sizes and hashes. It does not know what they stand for.
+- **That nothing is missing.** What was never written to the log leaves no trace in it.
+- **That the organizations are independent.** Kuorun shows what it has reviewed about each operator. Your policy decides whether it is enough.
+
+A cosignature is not a qualified electronic signature, seal or timestamp.

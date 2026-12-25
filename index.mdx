@@ -1,20 +1,57 @@
 ---
-title: "Introduction"
-description: "Welcome to your project"
+title: "A history you can verify"
+sidebarTitle: "Introduction"
+description: "Kuorun connects your transparency log to independent witnesses. Each one checks that the history has only grown before it signs, and your software decides how many signatures to require."
+mode: "wide"
 ---
 
-Write a short description of your product here. What it does, who it's for, and what they can accomplish with it.
+import { Network } from "/snippets/diagrams.jsx";
 
-<Check>
-  Ready to make this your own? Start by editing this page. Update your `docs.json` file to customize your site. Then fill out the [Quickstart](/quickstart) page.
-</Check>
+<Network />
 
-<Card title="Quickstart" icon="rocket" href="/quickstart">
-  This card links to the quickstart page in your project.
-</Card>
-<Card title="Components" icon="puzzle-piece" href="https://mintlify.com/docs/components">
-  Add cards, callouts, steps, tabs, and more to design and structure your pages.
-</Card>
-<Card title="Settings" icon="gear" href="https://mintlify.com/docs/organize/settings">
-  Set your site name, branding, and navigation in the `docs.json` file.
-</Card>
+<CardGroup cols={2}>
+  <Card title="Connect a log" icon="git-commit-horizontal" href="/logs/prepare">
+    You already publish checkpoints. Reserve witnesses, submit to them and verify what they sign.
+  </Card>
+  <Card title="Record actions" icon="list-checks" href="/journal/overview">
+    You run an agent or an application. Keep a private record of what it does that you can prove later.
+  </Card>
+  <Card title="Run a witness" icon="server" href="/operators/overview">
+    Sign for the network from your own servers, or keep the keys and let Kuorun run the server.
+  </Card>
+  <Card title="Check a proof" icon="file-check" href="/proofs">
+    Somebody gave you a proof. Check it in your browser or from the command line.
+  </Card>
+</CardGroup>
+
+## Start here
+
+<CardGroup cols={3}>
+  <Card title="Quickstart" icon="terminal" href="/quickstart">
+    A sample log, a witness and a verified checkpoint on your computer in five minutes.
+  </Card>
+  <Card title="How it works" icon="workflow" href="/how-it-works">
+    What a witness signs, what a quorum gives you and what neither of them proves.
+  </Card>
+  <Card title="API" icon="braces" href="/reference/add-checkpoint">
+    One request per checkpoint, with the open C2SP protocol.
+  </Card>
+</CardGroup>
+
+## What you keep
+
+- **Your data.** Witnesses receive a size, a hash and a signature. They never receive the entries of your log.
+- **Your keys.** Kuorun does not hold the key of your log, and it does not hold those of the witnesses either.
+- **Your decision.** The policy that says whom to trust lives in your software. The console cannot change it.
+- **Your way out.** The protocol is open and the signatures are verified without Kuorun, today and after you leave.
+
+## Open standards
+
+| Standard | What it defines |
+|---|---|
+| [C2SP tlog-checkpoint](https://c2sp.org/tlog-checkpoint) | The text that a log signs |
+| [C2SP tlog-witness](https://c2sp.org/tlog-witness) | How a checkpoint is submitted to a witness |
+| [C2SP tlog-cosignature](https://c2sp.org/tlog-cosignature) | The signature that the witness adds |
+| [C2SP tlog-proof](https://c2sp.org/tlog-proof) | The file that proves one record |
+| [RFC 6962](https://www.rfc-editor.org/rfc/rfc6962) | Merkle trees and consistency proofs |
+| [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032) and [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) | Ed25519 and ML-DSA signatures |

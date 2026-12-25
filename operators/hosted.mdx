@@ -1,0 +1,58 @@
+---
+title: "Witness hosted by Kuorun"
+sidebarTitle: "Hosted by Kuorun"
+description: "Keep the keys in your AWS account and let Kuorun run the server"
+---
+
+Kuorun provides the server, the network, the certificate and the monitoring. The two signing keys are in the HSM of your own AWS account, and only you administer them.
+
+## Create the keys
+
+In the step **Keys** of the [accreditation](/operators/accreditation), the console gives you a template and the exact command for your witness.
+
+<Steps>
+  <Step title="Download the template">
+    `keys.yaml` creates an Ed25519 key and an ML-DSA-44 key, a record of each signature and a store that keeps that record for 365 days and cannot be changed.
+  </Step>
+  <Step title="Run the command">
+    Upload the file to AWS CloudShell and paste the command of the console. It has this form:
+
+    ```sh
+    aws cloudformation deploy --region "$region" --stack-name "$stack" \
+      --template-file keys.yaml --parameter-overrides Witness=atlas-01 \
+      Reviewer=KUORUN_ACCOUNT Signer=ROLE_OF_THE_SERVER
+    ```
+  </Step>
+  <Step title="Paste the result">
+    It only has identifiers and public keys. Kuorun checks that the keys were created inside AWS KMS and that they cannot be exported.
+  </Step>
+</Steps>
+
+## What the template allows
+
+| Who | Can |
+|---|---|
+| You | Administer both keys |
+| The server of your witness | Ask for signatures, and nothing else |
+| Kuorun | See the description and the public part of the keys |
+| Any other user of your account | Not even sign |
+
+The two keys cost about 2 USD a month in your account. Kuorun pays for the server and the signature requests.
+
+## Stop the signing
+
+Run the same command again with `Signing=disabled`. The permission ends at once, the keys are kept and you do not have to tell anybody first. With `Signing=enabled` the witness starts again by itself.
+
+<Warning>
+  With clients, stopping the signing counts as an outage. If you want to leave, [announce the end of service](/operators/changes) first.
+</Warning>
+
+## What you control and what you do not
+
+You control who can sign. Kuorun keeps the state of the witness, so while the permission is active you trust it not to ask for a signature on an old view. Three things balance it:
+
+- Each signature is recorded in your account, out of the reach of Kuorun.
+- You can withdraw the permission at any time.
+- Clients see that the witness is hosted, and the console tells them when hosted witnesses alone reach their quorum.
+
+If you want to control the state as well, use [your own servers](/operators/install).

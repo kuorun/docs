@@ -1,0 +1,71 @@
+---
+title: "Become a witness"
+sidebarTitle: "Overview"
+description: "Two ways to sign for the network, what each one asks of you and what you receive"
+---
+
+A witness operator signs the checkpoints of other organizations with its own keys. The operator decides what it signs, and nobody else can use its keys.
+
+## Two ways
+
+| | Your own servers | Hosted by Kuorun |
+|---|---|---|
+| Servers, network and monitoring | Yours | Kuorun |
+| Signing keys | In your AWS account | In your AWS account |
+| Who holds the state | You | Kuorun |
+| Who can stop the signing | You | You, from your account, without telling Kuorun |
+| Address | Yours | `w-….witness.kuo.run` |
+| Your part of what clients pay for the witness | 50% | 10% |
+| Shared infrastructure | Reviewed for each operator | All hosted witnesses count as one group |
+
+<CardGroup cols={2}>
+  <Card title="Your own servers" icon="server" href="/operators/install">
+    You control the signature and the state. It is the most valuable for clients.
+  </Card>
+  <Card title="Hosted by Kuorun" icon="cloud" href="/operators/hosted">
+    You need an AWS account for the keys. There is no server to look after.
+  </Card>
+</CardGroup>
+
+You can also take part in the **community**, without payment and without a commitment. It needs a witness on your own servers and does not need a contract.
+
+## What everybody needs
+
+- **Keys in an HSM**, created inside it and impossible to export. You do not have to buy one: [AWS KMS](/operators/keys#aws-kms) is an HSM that you pay for by the month, about 1 USD for each of the two keys and a little for each signature. A file with keys is only valid to rehearse in Staging.
+- **An AWS account of your organization** for those keys. Kuorun never administers it.
+- **A second factor that resists phishing** for everyone who administers the keys.
+- **A record of each signature** where the keys are, kept for a year.
+- **Your interests declared**: who owns you and how you relate to logs, to other operators and to Kuorun.
+- **Notice** before you change the keys or leave, when you have clients with an SLA.
+
+## What a witness needs on your own servers
+
+A small Linux server is enough, rented or yours.
+
+| | |
+|---|---|
+| Server | Linux with 2 processors and 2 GB of memory. With 10,000 logs the witness uses less than 200 MB |
+| Disk | Two separate SSD volumes that sync in a few milliseconds |
+| A place outside the server | For the last checkpoint and for the [outside counter](/operators/recovery#both-volumes-at-once), such as S3. Accreditation needs the counter |
+| Network | One HTTPS address, with a certificate |
+| Clock | Synchronized |
+| Attention | Alerts, updates and answers to tickets |
+
+The disk decides the speed. Each signature waits until two volumes have stored the new state.
+
+## The path
+
+<Steps>
+  <Step title="Try it">
+    Follow the [quickstart](/quickstart) and set up a witness in Staging.
+  </Step>
+  <Step title="Put it in service">
+    [Install it](/operators/install), [publish it](/operators/publish) and [connect it to the console](/operators/connect).
+  </Step>
+  <Step title="Offer capacity">
+    As a community witness you can [publish an offer](/operators/offers) at this point.
+  </Step>
+  <Step title="Get accredited">
+    To offer an SLA and be paid, complete the [accreditation](/operators/accreditation).
+  </Step>
+</Steps>

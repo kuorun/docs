@@ -1,0 +1,234 @@
+---
+title: "Submit checkpoints"
+description: "One request for each checkpoint and each witness, and what to do with every answer"
+---
+
+Submit every new checkpoint to all your witnesses at the same time. They do not know each other, and a slow one must not delay the rest.
+
+## The request
+
+The body is plain text with four parts:
+
+```text
+old 1
+qxq38Hx8j+Dv9LpvqlPH5EEukaWZFT6KpOAb7s5beCU=
+
+releases.example.org/2026
+2
+T1X2GdkhUjV3iyufF9b0kVsWFxIU0VI4EpNml2Teci4=
+
+— releases.example.org/2026 PeoiHZ9NgSQZtTmD2bGjPJPY5ILRheDV/gZFSk6v…
+```
+
+| Part | Content |
+|---|---|
+| `old 1` | The size of the last checkpoint that **this** witness signed. `old 0` the first time |
+| Proof | The hashes of the consistency proof in base64, one in each line. None when the size is 0 |
+| Empty line | |
+| Checkpoint | The text signed by the log, without changing a byte |
+
+Send it to the submission address of the witness:
+
+```sh
+curl --fail-with-body --silent --show-error \
+  --data-binary @submission \
+  "$WITNESS_URL/add-checkpoint"
+```
+
+If the witness asks for a token, add `-H "Authorization: Bearer $KUO_TOKEN"`.
+
+## The reply
+
+With a 200 the body has one line for each key of the witness. Add those lines to the end of the checkpoint and [verify the result](/logs/verify).
+
+Keep the size of each witness. Each one can be at a different point, for example after an outage.
+
+## Every other answer
+
+| Status | What happened | What to do |
+|---|---|---|
+| 400 | The submission cannot be read | Correct the format |
+| 401 | The token is not known | Check the token and the environment |
+| 403 | The signature of the log is not valid | Check the key that you registered. If it is right, investigate |
+| 404 | The witness does not follow this log | Check the origin, and wait two minutes if it is new |
+| 409 | The witness has another size. The body has that size | Build the proof from it and send it again |
+| 422 | The proof is not valid, or the log signed another tree of this size | Stop and investigate. Do not repeat it |
+| 429 | You used your limit | Wait for the time in `Retry-After` |
+| 503 | The witness is busy, in maintenance or has a fault | Wait for the time in `Retry-After`, with some random delay |
+
+After a timeout, a 502 or a 504 the witness may have stored the checkpoint. Send it again. If it was stored, the answer is a 409 with the size of that same checkpoint. Repeat it with that size and without a proof, and you receive the signatures.
+
+<Warning>
+  Never lower your quorum because a witness does not answer. Keep the last state that you verified and continue when there are enough signatures.
+</Warning>
+
+## Logs that submit on their own
+
+Two kinds of log already do all of this, and only need the addresses and keys of your witnesses. Both were [tested](/security/reliability#other-implementations) with this program.
+
+<Tabs>
+  <Tab title="Tessera">
+    Export the [C2SP policy](/logs/verify#get-the-policy) without requiring both signatures, and pass it to `NewWitnessGroupFromPolicy`:
+
+    ```go
+    group, err := tessera.NewWitnessGroupFromPolicy(policy)
+    if err != nil {
+    	return err
+    }
+    options := tessera.NewAppendOptions().
+    	WithCheckpointSigner(signer).
+    	WithWitnesses(group, nil)
+    ```
+
+    The log publishes a checkpoint only when it has the quorum. Leave `FailOpen` off, because with it the log also publishes without the signatures.
+  </Tab>
+  <Tab title="Sigsum">
+    Its policy has the same lines with the keys in hexadecimal. Convert the Ed25519 key of each witness with the tools of Sigsum:
+
+    ```sh
+    echo "$WITNESS_KEY" | sigsum-key from-vkey | sigsum-key to-hex
+    ```
+
+    Pass the file to the log server with `--policy-file`. Register the log in the console with the key that `sigsum-key to-vkey` prints.
+  </Tab>
+</Tabs>
+
+They keep the Ed25519 signature and leave out the ML-DSA-44 one. If your clients require both, submit from your own code, or read the checkpoint with every signature [from the witness](/reference/checkpoint).
+
+They cannot send a token, so choose witnesses that follow your log from the list of the console.
+
+## In your code
+
+These functions submit to one witness and correct the size once when it is not the expected one. `prove` is the function of your log that returns the consistency proof from a size, as a list of hashes in base64.
+
+<CodeGroup>
+  ```ts TypeScript
+  type Prove = (size: number) => string[];
+
+  /** Returns the cosignatures. prove(size) builds the proof from that size. */
+  export async function submit(
+    url: string,
+    checkpoint: string,
+    old: number,
+    prove: Prove,
+    token?: string,
+  ) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const proof = old ? prove(old) : [];
+      const reply = await fetch(`${url}/add-checkpoint`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain",
+          ...(token && { Authorization: `Bearer ${token}` }),
+        },
+        body: [`old ${old}`, ...proof, "", checkpoint].join("\n"),
+        signal: AbortSignal.timeout(10_000),
+      });
+      const text = await reply.text();
+      if (reply.ok) return text;
+      if (reply.status !== 409) throw new Error(`${reply.status} ${text}`);
+      old = Number(text);
+    }
+    throw new Error("the size of the witness keeps changing");
+  }
+  ```
+
+  ```python Python
+  import urllib.error
+  import urllib.request
+
+
+  def submit(url, checkpoint, old, prove, token=None):
+      """Returns the cosignatures. prove(size) builds the proof from that size."""
+      headers = {"Content-Type": "text/plain"}
+      if token:
+          headers["Authorization"] = f"Bearer {token}"
+      for _ in range(2):
+          proof = prove(old) if old else []
+          body = "\n".join([f"old {old}", *proof, "", checkpoint])
+          request = urllib.request.Request(
+              f"{url}/add-checkpoint", body.encode(), headers
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=10) as reply:
+                  return reply.read().decode()
+          except urllib.error.HTTPError as error:
+              if error.code != 409:
+                  raise
+              old = int(error.read())
+      raise RuntimeError("the size of the witness keeps changing")
+  ```
+
+  ```go Go
+  package kuorun
+
+  import (
+  	"fmt"
+  	"io"
+  	"net/http"
+  	"strconv"
+  	"strings"
+  	"time"
+  )
+
+  var client = &http.Client{Timeout: 10 * time.Second}
+
+  // Submit returns the cosignatures. prove(size) builds the proof from that size.
+  func Submit(url, checkpoint string, old uint64, prove func(uint64) []string, token string) (string, error) {
+  	for range 2 {
+  		lines := []string{fmt.Sprintf("old %d", old)}
+  		if old > 0 {
+  			lines = append(lines, prove(old)...)
+  		}
+  		body := strings.Join(append(lines, "", checkpoint), "\n")
+  		request, err := http.NewRequest("POST", url+"/add-checkpoint", strings.NewReader(body))
+  		if err != nil {
+  			return "", err
+  		}
+  		request.Header.Set("Content-Type", "text/plain")
+  		if token != "" {
+  			request.Header.Set("Authorization", "Bearer "+token)
+  		}
+  		reply, err := client.Do(request)
+  		if err != nil {
+  			return "", err
+  		}
+  		text, err := io.ReadAll(reply.Body)
+  		reply.Body.Close()
+  		if err != nil {
+  			return "", err
+  		}
+  		switch reply.StatusCode {
+  		case http.StatusOK:
+  			return string(text), nil
+  		case http.StatusConflict:
+  			if old, err = strconv.ParseUint(strings.TrimSpace(string(text)), 10, 64); err != nil {
+  				return "", err
+  			}
+  		default:
+  			return "", fmt.Errorf("%s: %s", reply.Status, text)
+  		}
+  	}
+  	return "", fmt.Errorf("the size of the witness keeps changing")
+  }
+  ```
+</CodeGroup>
+
+If the size of the witness is larger than that of your checkpoint, somebody submitted a later one. Take your latest checkpoint and start again.
+
+## Good habits
+
+<AccordionGroup>
+  <Accordion title="Store the checkpoint before you submit it">
+    If your log signs a checkpoint, submits it and then loses it, the next one could contradict it. Write it to disk first.
+  </Accordion>
+  <Accordion title="Skip checkpoints while you wait">
+    You do not have to submit every checkpoint. If two more appeared while a witness was down, submit only the last one.
+  </Accordion>
+  <Accordion title="Run one submitter for each log">
+    A witness works on one submission of each log at a time. Two submitters only make each other wait.
+  </Accordion>
+  <Accordion title="Keep the cosigned checkpoint">
+    Store the checkpoint with its signatures next to the proofs that you deliver. Whoever receives them needs both.
+  </Accordion>
+</AccordionGroup>

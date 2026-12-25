@@ -1,0 +1,34 @@
+---
+title: "Report a vulnerability"
+description: "How to tell us, what to include and what we consider a vulnerability"
+---
+
+Write to us from the [security form](https://kuo.run/?tab=contact&topic=security). Please do not publish it before we have answered.
+
+## What to include
+
+- The version, with `kuorun version`, or the address of the page.
+- The configuration, without tokens or keys.
+- The steps to reproduce the problem and what somebody could do with it.
+
+<Warning>
+  Never send private keys, client tokens or the contents of a `keys` directory of Production.
+</Warning>
+
+## What we consider a vulnerability
+
+- A cosignature on a checkpoint that is smaller than, or inconsistent with, an earlier one.
+- A cosignature released before the state is durable.
+- A way to start a witness with a state that its marker does not name.
+- A hybrid witness that signs with only one of its keys.
+- A verifier that accepts a checkpoint or a proof that does not meet the policy.
+- A request that goes through `kuorun-journal mcp` without its record.
+- Private keys or client tokens in answers, logs or metrics.
+- A way around the client limits, or around the mutual TLS between gateway and witness.
+- Access to the data of another organization in the console.
+
+[Threat model](/security/threat-model) lists what is out of scope.
+
+## While you test
+
+Use your own installation or your own account in Staging, with invented data. Do not test against the witnesses or the accounts of others, and do not try to interrupt the service.

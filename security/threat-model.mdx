@@ -1,0 +1,84 @@
+---
+title: "Threat model"
+description: "What the program does about each threat and what is left to the operator or to the client"
+---
+
+The property to protect is one: a witness must not cosign two histories of a log. This page says which threats to it are covered and [which are not](#not-covered).
+
+## Whom it trusts
+
+| Party | Trusted for |
+|---|---|
+| Log | Nothing. The witness exists because it may lie |
+| Client that submits checkpoints | Nothing |
+| Whoever publishes a list of logs | Which logs are worth following. Not for the ones already followed |
+| Kuorun | Who can submit and how much. Not for what is signed |
+| Witness operator | Its own signatures. Not for the signatures of others |
+| Host, disks and copies | Assumed to fail, not to be malicious |
+| Key service | Keeping the keys. Every signature is checked with a pinned key |
+| Client application | Choosing the witnesses it trusts and how many it requires |
+
+## Covered
+
+<AccordionGroup>
+  <Accordion title="A dishonest log">
+    | Threat | Response |
+    |---|---|
+    | It presents a smaller or inconsistent tree | The witness refuses it |
+    | It signs two trees of the same size | The witness refuses the second and stores both as evidence |
+    | A list changes its key, removes it or is taken over | The witness continues with the logs that it follows |
+    | It takes the place of the others | Each log has a part of every minute and few submissions waiting |
+  </Accordion>
+  <Accordion title="Failures of the host">
+    | Threat | Response |
+    |---|---|
+    | The process or the host stops during an update | The next start finishes the update or keeps the previous state |
+    | A copy of the state is restored | It does not match the marker and the witness does not start |
+    | Both volumes go back while the witness is stopped | With an [outside counter](/operators/recovery#both-volumes-at-once) it does not start, except for the last minute |
+    | A copy of the volumes runs on another host | With an outside counter one of the two stops |
+    | Both volumes go back while the witness runs | The process remembers its last checkpoint and stops signing |
+    | The disk fills up, fails or blocks | No cosignature is released. The witness recovers when writes succeed again |
+    | The clock moves back | The witness does not sign with an earlier time |
+    | The clock moves ahead | With keys in AWS KMS it does not sign with a time that the service does not confirm |
+    | Two processes use the same installation | The second one does not start |
+    | A new host receives only one of the volumes | `rejoin-kms` refuses it and writes nothing |
+  </Accordion>
+  <Accordion title="Keys and signatures">
+    | Threat | Response |
+    |---|---|
+    | The key service fails | No cosignature is released |
+    | It answers with another key | It stays stopped until somebody looks at it |
+    | One of the two signatures of a hybrid witness is missing | No cosignature is released |
+    | A checkpoint brings signatures of others | They are dropped before anything is signed or stored |
+  </Accordion>
+  <Accordion title="Network and clients">
+    | Threat | Response |
+    |---|---|
+    | A client floods the witness | Limits for each client and in total, of size, time and simultaneous work |
+    | Someone submits to a log without its key | Only a signed update uses the allowance of a log |
+    | Someone asks for signatures and leaves before the answer | They count as the rest |
+    | Readers flood a public checkpoint | Copies in caches. A read takes none of the places of the submissions |
+    | Traffic between gateway and witness is intercepted | Mutual TLS with authorities used for nothing else |
+    | The console is taken over | It can change who submits, how much and the logs on its list. It cannot obtain a cosignature that the state does not allow |
+  </Accordion>
+  <Accordion title="The journal">
+    | Threat | Response |
+    |---|---|
+    | Whoever runs it changes or removes a record after its checkpoint was cosigned | Its proof fails, and the witnesses refuse a history without it |
+    | A program acts while its records cannot be stored | `add` ends with 2 and `mcp` answers with an error. The server receives nothing |
+    | A message that two parsers read in different ways | `mcp` refuses repeated names and batches |
+    | Another program of the host adds records | It needs the token |
+    | Whoever receives a proof guesses the neighbouring records | Each record has 128 random bits |
+  </Accordion>
+</AccordionGroup>
+
+## Not covered
+
+- **Everything restored at once.** Without an outside counter, or when its place goes back too, nothing on the host shows it. With one, a step back to a moment after its last advance, up to a minute, is not noticed either. Keep the counter under a different administration.
+- **Copied keys.** Whoever has the keys can sign anything somewhere else. An HSM avoids the copy but not the misuse of a permission.
+- **A malicious administrator of the host.** They can change the program or its memory. An observer elsewhere can show the contradiction later.
+- **False entries.** A consistent history can have entries that should not be there. Whoever an entry belongs to has to look for them.
+- **Witnesses that are not independent.** Several organizations on one provider can fail together. The verifier counts organizations and cannot know who is behind each name.
+- **Availability.** Below its threshold a client should keep the last verified state. Lowering the threshold to continue removes the protection.
+- **Power loss on every disk.** A disk that confirms writes before storing them can still lose them.
+- **Records that are false from the beginning**, or actions that do not pass through the journal.

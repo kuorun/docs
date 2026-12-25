@@ -1,0 +1,36 @@
+---
+title: "Files"
+description: "What a witness keeps in each of its directories"
+---
+
+Directories have permissions `0700` and files `0600`. The service only writes in `state` and `guard`. [Architecture](/security/architecture) explains why they are two volumes.
+
+## keys
+
+| File | Contents |
+|---|---|
+| `log` | Verifier key of the log |
+| `public`, `pq-public` | Verifier keys of the witness |
+| `private`, `pq-private` | Local private keys. **Secret** |
+| `kms.json` | Pins of the AWS KMS keys, instead of the private keys |
+
+## state
+
+| File | Contents |
+|---|---|
+| `latest` | Last accepted checkpoint with its cosignatures |
+| `logs/ORIGIN_SHA256/latest` | The same for each log from a list |
+
+## guard
+
+| File | Contents |
+|---|---|
+| `head` | Marker of the last checkpoint |
+| `next` | Update in progress |
+| `lock` | Lock of the only writer |
+| `log` | Entry of the main log while a list has it |
+| `maintenance` | Present while the witness is paused |
+| `counter` | Number compared with the [outside counter](/operators/recovery#both-volumes-at-once) |
+| `clock` | Decision of the operator about the clock |
+| `conflicts/` | Pairs of conflicting checkpoints, up to 16 of the main log and 4 of each of the others |
+| `logs/ORIGIN_SHA256/` | The same files for a log from a list, its entry, and `ended` when it is no longer followed |

@@ -1,0 +1,83 @@
+---
+title: "Metrics"
+description: "What the witness, the heartbeat and the journal publish for Prometheus"
+---
+
+All of them are on addresses that only the host can reach. [Health and alerts](/operators/health) says which ones deserve an alert. Counters start again with the process.
+
+## Status
+
+| Metric | Meaning |
+|---|---|
+| `kuorun_ready` | 1 when it would sign a valid submission |
+| `kuorun_maintenance` | 1 while it is paused |
+| `kuorun_fault{kind}` | 1 during a fault of `storage`, `custody`, `clock` or `integrity` |
+| `kuorun_faults_total{kind}` | Faults since the start |
+| `kuorun_recoveries_total` | Faults that ended without help |
+| `kuorun_clock_behind_seconds` | How far the clock is behind the last cosignature |
+| `kuorun_counter_behind_seconds` | How long the outside counter has not covered the last cosignatures |
+| `kuorun_tls_expiry_seconds` | When the certificate expires |
+| `kuorun_start_time_seconds` | When the process started |
+| `kuorun_build_info{version}` | Version of the program |
+
+## Work
+
+| Metric | Meaning |
+|---|---|
+| `kuorun_requests_total{code}` | Submissions by status |
+| `kuorun_request_seconds` | Histogram of the whole answer |
+| `kuorun_signing_seconds` | Histogram of the time to sign and store |
+| `kuorun_last_success_seconds` | When it last signed |
+| `kuorun_errors_total` | Valid submissions without a signature because of the witness |
+| `kuorun_inflight`, `kuorun_inflight_limit` | Submissions in progress and how many fit |
+| `kuorun_busy_total` | Submissions turned away because there was no place |
+
+## Logs
+
+| Metric | Meaning |
+|---|---|
+| `kuorun_checkpoint_size`, `kuorun_checkpoint_time_seconds` | Size and time of the last checkpoint of the main log |
+| `kuorun_logs` | Logs that it follows |
+| `kuorun_logs_closed` | Logs whose evidence does not match or cannot be read |
+| `kuorun_logs_unlisted` | Logs that are paused because no list has them |
+| `kuorun_log_list_read_seconds` | When every list was last read |
+| `kuorun_log_list_ignored` | Entries of the lists that it does not follow |
+| `kuorun_conflicts_total` | Conflicting histories since the start |
+| `kuorun_conflict_evidence` | Conflicting histories stored in `guard` |
+
+## Limits
+
+| Metric | Meaning |
+|---|---|
+| `kuorun_limit_rpm`, `kuorun_used_rpm` | Limit of the clients with a token and what they use |
+| `kuorun_admission_rpm` | Submissions per minute that it can sign, by its recent times |
+| `kuorun_limited_total` | Submissions refused by those limits |
+| `kuorun_public_limit_rpm`, `kuorun_public_used_rpm` | The same for logs without a token |
+| `kuorun_public_limited_total` | Submissions of those logs that were refused |
+| `kuorun_config_info{sha256}` | Checksum of the limits file in force |
+
+## Heartbeat
+
+| Metric | Meaning |
+|---|---|
+| `kuorun_heartbeat_size` | Size of the last checkpoint |
+| `kuorun_heartbeat_signed_seconds` | When it was signed |
+| `kuorun_heartbeat_witnesses` | Witnesses in the list |
+| `kuorun_heartbeat_list_read_seconds` | When the list was last read without errors |
+| `kuorun_heartbeat_last_success_seconds{witness}` | When the witness last accepted a checkpoint, or 0 |
+| `kuorun_heartbeat_accepted_total{witness}` | Submissions accepted |
+| `kuorun_heartbeat_failed_total{witness}` | Submissions without a valid signature of each key |
+| `kuorun_heartbeat_duration_seconds{witness}` | How long the last submission took, with its retries |
+| `kuorun_heartbeat_answer_seconds{witness}` | How long the witness took to answer the last checkpoint that it signed |
+
+## Journal
+
+| Metric | Meaning |
+|---|---|
+| `kuorun_journal_records` | Records on the disk |
+| `kuorun_journal_witnessed_records` | Records with the signatures of the policy |
+| `kuorun_journal_waiting_seconds` | How long the first record without them has waited |
+| `kuorun_journal_storage_failing` | 1 when the last write failed |
+| `kuorun_journal_accepted_total{witness}` | Checkpoints accepted |
+| `kuorun_journal_failed_total{witness}` | Submissions without a valid signature |
+| `kuorun_journal_last_success_seconds{witness}` | When the witness last signed, or 0 |

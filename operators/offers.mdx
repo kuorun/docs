@@ -1,0 +1,48 @@
+---
+title: "Offers and reservations"
+description: "Publish your capacity, accept clients and keep what you promised"
+---
+
+An offer says how much your witness can serve and with which commitment. Publish it in **Directory**, under **Offer capacity**.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/offer-light.png" alt="The terms of an offer in the console" />
+  <img className="hidden dark:block" src="/images/offer-dark.png" alt="The terms of an offer in the console" />
+</Frame>
+
+| Term | Notes |
+|---|---|
+| Service type | Community, or an SLA of 99%, 99.5% or 99.9% |
+| Clients | How many reservations you admit |
+| Requests per minute | In total and for each client |
+| Signing, 99th percentile | 500 ms, 1 s or 2.5 s |
+| Notice | From no commitment to 365 days. Pro clients need 90 and Business clients 180 |
+| Server country | Clients use it to spread their risk |
+| Address | Only clients with an accepted reservation see it |
+
+An SLA needs [accreditation](/operators/accreditation). In Production every offer, also those of the community, needs keys in AWS KMS.
+
+## Reservations
+
+Those that fit in your offer are accepted by themselves and the witness applies them in about two minutes. With **Review each request** you decide one by one.
+
+If the witness stops reporting, the offer does not admit new reservations until it returns. The current ones continue.
+
+## Public status page
+
+An accredited witness with an SLA always appears in [Network status](https://kuo.run/?tab=status), also while its offer is paused. Anyone can see its operator, name, country, type of signature, status and daily availability of the last 90 days. The page never names your clients or their logs.
+
+In the community you decide with **Status page**.
+
+## Change the offer
+
+- **Capacity** can change at any time, but not below what is reserved.
+- **The price, the SLA and the notice** do not change while you have clients.
+- **The address** can change. Clients receive a notice, so keep the previous one for a few days.
+- **Pause** stops new reservations and keeps the current ones.
+
+## Keep your commitments
+
+**Service** shows each reservation next to what you agreed, and which months closed well. You also write there the report of an incident, within five working days, and answer the [tickets](/account/tickets) of your clients.
+
+A month that is not met is credited to the client and deducted from your part. You have seven days after the closing to object, with a reason. [Service levels](/account/service-levels) explains how it is measured.

@@ -1,0 +1,72 @@
+---
+title: "Operate a journal"
+description: "Installation as a service, metrics, copies, retention and review"
+---
+
+## Install it as a service
+
+The records are worth more when the program that acts cannot touch them. Run the journal with its own account and give the other one only the token.
+
+```sh
+sudo useradd --system --home-dir /var/lib/kuorun-journal --shell /usr/sbin/nologin kuorun-journal
+sudo install -d -m 0700 -o kuorun-journal -g kuorun-journal /var/lib/kuorun-journal
+sudo -u kuorun-journal env KUO_STAGE=production \
+  kuorun-journal init /var/lib/kuorun-journal/agents logs.example.org/agents
+
+sudo install -d -m 0755 /etc/kuorun
+sudo install -m 0400 -o ACCOUNT /var/lib/kuorun-journal/agents/token /etc/kuorun/journal.token
+sudo install -m 0644 deploy/systemd/kuorun-journal.service /etc/systemd/system/
+sudo systemctl enable --now kuorun-journal
+```
+
+Replace `ACCOUNT` with the account of the program that acts. The service unit is in the package of the source code.
+
+## Watch it
+
+| Address | Meaning |
+|---|---|
+| `GET /livez` | Answers while the process runs |
+| `GET /readyz` | Fails when the last write failed, or when a record has waited more than five minutes for its signatures |
+| `GET /metrics` | Prometheus format. See the [list](/reference/metrics#journal) |
+
+Records are still accepted while witnesses fail. They receive their signatures when enough witnesses return.
+
+## Remove old content
+
+```sh
+kuorun-journal forget ./agents 2027-01-31
+```
+
+It removes the content of the days before that date, also while the journal runs. The hashes stay, 32 bytes for each record, so later records can still be proven and earlier proofs remain valid.
+
+Decide how long to keep the content before you start, above all when it has personal data.
+
+## Make copies
+
+Copy the whole directory. While the journal runs, copy `signed`, `witnessed`, `hashes` and `records` in that order, so that nothing refers to a record that the copy does not have.
+
+<Warning>
+  Never start an old copy when a newer checkpoint may have been signed. The log would have two histories and the witnesses would refuse it. Create a journal with another name and keep the old one to prove what it has.
+</Warning>
+
+## Review everything
+
+```sh
+kuorun-journal check ./agents
+kuorun-journal check ./agents checkpoint
+```
+
+The first command reads every record and compares it with what was signed. Whoever has the key of the log could write another journal that passes, so the second one also compares it with a checkpoint kept elsewhere, such as the one that a [witness publishes](/reference/checkpoint). It fails when the history was written again or when this is an old copy.
+
+## Files
+
+| File | Content |
+|---|---|
+| `journal.json` | Environment, name of the log, seconds between checkpoints and names to omit |
+| `key` | Private key of the log. **Secret** |
+| `token` | What programs need to add records. **Secret** |
+| `network.json` | Policy and witnesses. **Secret** when it has client tokens |
+| `records/DAY` | One record in each line, by UTC day |
+| `hashes` | 32 bytes for each record |
+| `signed` | Last signed checkpoint, stored before it is submitted |
+| `witnessed/DAY` | Checkpoints with their signatures. With three hybrid witnesses, about 10 KB each |

@@ -1,0 +1,89 @@
+---
+title: "Copies and recovery"
+description: "Why an ordinary backup is refused and what can restore a witness"
+---
+
+import { Volumes } from "/snippets/diagrams.jsx";
+
+A witness that has signed after a backup of `state` does not start from that backup while its original `guard` is in place. This is deliberate, because it could sign a second history that contradicts what it no longer remembers. If `guard` goes back with it, only an [outside counter](#both-volumes-at-once) can show it.
+
+<Volumes />
+
+| | Copy it? |
+|---|---|
+| `state` | Only from a witness that is paused, for example before you move it |
+| `guard` | Never. Its only purpose is to show that `state` is the latest one |
+| Outside counter | Never. It shows that `guard` is the latest one |
+| `keys` | Not with ordinary copies. With AWS KMS there is nothing secret in it |
+
+## Save the last checkpoint
+
+What can restore an active witness is the last checkpoint that it signed, byte by byte. Save it after each signature, away from the host, from one of these sources:
+
+- The public read with `KUO_READS=1`, without a cache in between
+- The monitor with `KUO_MONITOR=1`
+- An [observer](/operators/observer), which also verifies each one
+
+```sh
+id=$(printf '%s' "$KUO_LOG_ORIGIN" | sha256sum | cut -d' ' -f1)
+curl --fail --silent --show-error \
+  "https://atlas.example.org/$id/checkpoint" > latest.checkpoint
+```
+
+## Recover the state volume
+
+A process or a host that stops at any point needs no recovery when both volumes are intact and their disks stored what they confirmed. The next start completes the update or keeps the previous state. Follow these steps when `state` is lost or damaged and the original `guard` and keys are intact.
+
+<Steps>
+  <Step title="Stop the witness">
+    Make sure that no copy of it is running.
+  </Step>
+  <Step title="Keep the damaged volume">
+    You may need it to understand what happened.
+  </Step>
+  <Step title="Prepare a clean volume">
+    With the same owner, directories with permissions `0700` and files with `0600`. Write the last signed checkpoint as `state/latest`, without changing a byte, and that of each log from a list as `state/logs/ORIGIN_SHA256/latest`.
+  </Step>
+  <Step title="Start it against a checkpoint kept elsewhere">
+    Without client traffic:
+
+    ```sh
+    run serve-recovered $ROOT latest.checkpoint
+    ```
+
+    It only starts if the state matches its marker, has every signature and shows the same tree as the independent checkpoint.
+  </Step>
+  <Step title="Compare and return to service">
+    Compare the result with the log and with other witnesses, stop it and start the usual service.
+  </Step>
+</Steps>
+
+## Both volumes at once
+
+`guard` shows that `state` was restored. When both go back to the same moment, for example with a copy of the whole machine, they match each other. A number kept outside the host shows it, and [accreditation](/operators/accreditation#the-trial) with your own servers requires it. Set where with `KUO_COUNTER`:
+
+| Place | Example |
+|---|---|
+| Bucket in Amazon S3 | `s3://BUCKET/PATH?region=eu-central-1` |
+| Directory that another host stores | `/mnt/elsewhere` |
+
+The witness compares the number before it starts and advances it once a minute while it signs. Volumes from an earlier moment have an older number and the witness does not start. A copy of the volumes on another host cannot use the same number either, so one of the two stops.
+
+- Give the place another administrator when you can, and never restore it from a copy.
+- A bucket needs `s3:GetObject` and `s3:PutObject` for that path and `s3:ListBucket` for the bucket.
+- The witness needs the place to start, not to sign.
+- The counter advances once a minute. If both volumes go back to a moment after its last advance, nothing shows it and the witness could sign a second history. When you suspect it, compare the last checkpoint with the log and with other witnesses before you start it.
+
+`the outside counter does not belong to these volumes` means that a later number exists. Look for the original volumes, or for another copy of this witness. `the outside counter is missing` means that its place lost it. Check `KUO_COUNTER` first, compare the last checkpoint with the log and with other witnesses, and create it again with the witness stopped:
+
+```sh
+run renew-counter $ROOT
+```
+
+## When it cannot be recovered
+
+If `guard` is lost or the evidence does not match, retire the keys. Tell your clients to remove them and create a witness with a new name.
+
+<Warning>
+  Do not edit the marker and do not create the installation again with the same keys. The witness could sign a second history without knowing it.
+</Warning>

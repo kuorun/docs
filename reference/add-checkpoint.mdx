@@ -1,0 +1,99 @@
+---
+title: "Submit a checkpoint"
+api: "POST https://atlas.example.org/add-checkpoint"
+description: "The witness checks that the new tree extends the last one it signed and returns its cosignatures"
+---
+
+It follows [C2SP tlog-witness](https://c2sp.org/tlog-witness). The host is the submission address of each witness, in **My reservations**. [Submit checkpoints](/logs/submit) has code for several languages.
+
+### Headers
+
+<ParamField header="Authorization" type="string">
+  `Bearer` and your client token, only when the witness asks for one. It has 64 hexadecimal characters.
+</ParamField>
+
+### Body
+
+Plain text of up to 64 KiB, in this order.
+
+<ParamField body="old" type="line" required>
+  `old` and the size of the last checkpoint that this witness signed. `old 0` the first time.
+</ParamField>
+
+<ParamField body="proof" type="lines">
+  The hashes of the RFC 6962 consistency proof, in base64 and one in each line. None when `old` is 0 or the size of this same checkpoint.
+</ParamField>
+
+<ParamField body="checkpoint" type="text" required>
+  An empty line and the checkpoint signed by the log, without extension lines. Signatures of others are ignored.
+</ParamField>
+
+### Response
+
+<ResponseField name="200" type="text/plain">
+  One line for each key of the witness, in the format of [C2SP tlog-cosignature](https://c2sp.org/tlog-cosignature). Add them to the end of the checkpoint.
+</ResponseField>
+
+<ResponseField name="409" type="text/x.tlog.size">
+  The size that the witness has. Build the proof from it and send the submission again.
+</ResponseField>
+
+The rest have no body:
+
+| Status | Meaning |
+|---|---|
+| 400 | The submission cannot be read |
+| 401 | Unknown client token |
+| 403 | The signature of the log is not valid |
+| 404 | The witness does not follow this log |
+| 422 | The proof is not valid, or the log signed another tree of this size |
+| 429 | You used your limit. See `Retry-After` |
+| 503 | Busy, in maintenance or in a fault. See `Retry-After` |
+
+Behind a [gateway](/operators/gateway#its-own-answers) you can also receive 413, 421, 502 and 504.
+
+### Repetitions
+
+It is safe to repeat a submission. The witness signs the same tree again and never a different one of the same size. With a token every submission counts towards your limit. Without one, it counts when the witness signs it.
+
+<RequestExample>
+```sh curl
+curl --fail-with-body --silent --show-error \
+  --data-binary @submission \
+  https://atlas.example.org/add-checkpoint
+```
+
+```sh With a token
+curl --fail-with-body --silent --show-error \
+  -H "Authorization: Bearer $KUO_TOKEN" \
+  --data-binary @submission \
+  https://atlas.example.org/add-checkpoint
+```
+
+```text submission
+old 1
+qxq38Hx8j+Dv9LpvqlPH5EEukaWZFT6KpOAb7s5beCU=
+
+releases.example.org/2026
+2
+T1X2GdkhUjV3iyufF9b0kVsWFxIU0VI4EpNml2Teci4=
+
+— releases.example.org/2026 PeoiHZ9NgSQZ…
+```
+</RequestExample>
+
+<ResponseExample>
+```text 200
+— atlas-01 d1GDbgAAAABrLEwHsyybk4VP54Rwmjk1…
+— atlas-01 47no+AAAAABrLEwHKo9bOOLaW1nhAQ8c…
+```
+
+```text 409
+2
+```
+
+```http 503
+HTTP/1.1 503 Service Unavailable
+Retry-After: 30
+```
+</ResponseExample>

@@ -1,0 +1,79 @@
+---
+title: "Keys"
+description: "AWS KMS or files, and how to replace them"
+---
+
+A witness has one Ed25519 key, or one Ed25519 and one ML-DSA-44 key. The choice is made when it is created and cannot change. A hybrid witness that loses one of them stops.
+
+| Where | Production | Command |
+|---|---|---|
+| AWS KMS | Yes | `init-kms` |
+| Files on the host | No, only to rehearse in Staging | `init-hybrid` or `init` |
+
+AWS KMS keeps the keys in its HSMs, so there is no equipment to buy. It is the only place for the keys in Production.
+
+## AWS KMS
+
+The private keys never leave KMS. Create two asymmetric signing keys in the same region of one account, `ECC_NIST_EDWARDS25519` and `ML_DSA_44`, and describe them in a file:
+
+```json pins.json
+{
+  "Stage": "production",
+  "EdARN": "arn:aws:kms:eu-central-1:000000000000:key/00000000-0000-0000-0000-000000000001",
+  "PQARN": "arn:aws:kms:eu-central-1:000000000000:key/00000000-0000-0000-0000-000000000002",
+  "EdPublic": "base64 of the 32 bytes of the Ed25519 public key",
+  "PQPublic": "base64 of the 1312 bytes of the ML-DSA-44 public key"
+}
+```
+
+```sh
+run init-kms $ROOT atlas-01 "$LOG_KEY" pins.json
+```
+
+<Warning>
+  Run it only once for each pair of keys. KMS does not know what they have signed, so a second installation with the same keys would start without the history of the first one. To move a witness, use [`rejoin-kms`](/operators/maintenance#replace-the-host).
+</Warning>
+
+Keep `pins.json`. It is not secret, and with it a new host can continue the same witness.
+
+### Permissions
+
+The process only needs `kms:Sign` on both keys. Restrict it with these conditions:
+
+| Condition | Values |
+|---|---|
+| `kms:SigningAlgorithm` | `ED25519_SHA_512` and `ML_DSA_SHAKE_256` |
+| `kms:MessageType` | `RAW` |
+
+Each checkpoint needs two signature requests. Count also the test signatures at the start, in `kuorun doctor` and after a fault.
+
+### If KMS fails
+
+- If it does not answer, the witness stops signing and retries.
+- If it answers with another key or an invalid signature, the witness stops until somebody restarts it.
+- There is no local key to fall back on. An installation with KMS keys and a private key at once does not start.
+
+## Files
+
+`init-hybrid` writes the keys in `keys` with permissions `0600`. Whoever can read those files can sign as the witness, so do not include them in ordinary copies.
+
+## Prove that you control them
+
+When you add a witness, the console gives you a challenge that expires in ten minutes. Sign it where the keys are:
+
+```sh
+run prove-hybrid $ROOT "$CHALLENGE"
+```
+
+Paste the result in the console. It has public keys and signatures. The command refuses to sign any text that is not a challenge, and the public service of the witness does not sign challenges at all.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/setup-light.png" alt="The challenge in the console and the commands that answer it" />
+  <img className="hidden dark:block" src="/images/setup-dark.png" alt="The challenge in the console and the commands that answer it" />
+</Frame>
+
+## Replace the keys
+
+Keys are not replaced in place. Prepare another witness with another name, start it, and [announce the change](/operators/changes) so that your clients add the new keys before the old ones end. The two never count as two votes.
+
+If a key may be exposed, stop the witness first and tell your clients to remove it.

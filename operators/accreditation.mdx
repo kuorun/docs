@@ -1,0 +1,57 @@
+---
+title: "Accreditation"
+description: "The seven steps to offer an SLA and what is checked in each one"
+---
+
+An administrator requests it in **Witnesses**, under **Accreditation**. Almost everything moves by itself. A person at Kuorun only looks at it when a check leaves a doubt.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/accreditation-light.png" alt="The accreditation in the console, at the step of the keys" />
+  <img className="hidden dark:block" src="/images/accreditation-dark.png" alt="The accreditation in the console, at the step of the keys" />
+</Frame>
+
+<Steps>
+  <Step title="Application">
+    The name of the witness, where it runs, who signs the contract and who owns or controls your organization. The name is part of its keys and never changes.
+  </Step>
+  <Step title="Identity">
+    Stripe checks the company, its representative and the account where you will be paid. Kuorun does not see the bank details.
+  </Step>
+  <Step title="Contract">
+    The representative reads and signs it in the console, with a second factor. You can download it at any time.
+  </Step>
+  <Step title="Keys">
+    Create them in your AWS account. With your own servers, show the ones that the witness uses. See [Keys](/operators/keys).
+  </Step>
+  <Step title="Server">
+    With a hosted witness, Kuorun creates the server, the address and the certificate. With your own servers, this step only checks yours.
+  </Step>
+  <Step title="Trial">
+    A week without clients, measured from outside every minute.
+  </Step>
+  <Step title="Service">
+    The witness is accredited, its offer takes reservations and it appears on the [public status page](/operators/offers#public-status-page).
+  </Step>
+</Steps>
+
+## The trial
+
+Seven days in a row with these figures:
+
+| Measure | At least |
+|---|---|
+| Availability that the witness reports | 99.9% |
+| Availability seen from outside | 99% |
+| Signing time, 99th percentile | 1 second or less |
+| Signatures measured | 1,000 |
+| Conflicting histories | None |
+| [Outside counter](/operators/recovery#both-volumes-at-once), with your own servers | Up to date |
+
+A bad day does not make you start again. Seven good days in a row count, within 45.
+
+## Afterwards
+
+- **Every 30 days** the keys in AWS are checked again. If they do not pass, you have 14 days to correct it before the witness is retired.
+- **An application that stops** receives a reminder after 7 days and is closed after 60. You can apply again.
+
+Accreditation covers the organization, its keys and its service. It is a review by Kuorun and not an official certification.
