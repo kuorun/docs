@@ -16,6 +16,7 @@ The figures come from one Linux computer with temporary keys, except the one tha
 | Both volumes are restored to a moment before the last confirmed advance of the outside counter | The witness does not start |
 | A copy of the volumes takes over on another host | The first one stops at its next attempt to advance the counter, or when its [allowance](/operators/recovery#the-allowance) ends |
 | The place of the outside counter refuses, fails or does not answer | The witness stops five minutes after the start of the first update without cover, and continues when an advance is confirmed |
+| A write reports an error after the new checkpoint reached the disk | Nobody receives it until the witness recovers, and it counts for the five minutes from the start of its update |
 | Both volumes are restored to a moment during that outage, once the counter has advanced again | The witness does not start |
 | A checkpoint is stored just when the witness has to stop | Its signature does not leave, and the public address keeps the previous one |
 | The key service is unreachable, or answers with another key | It recovers after a test signature with both keys, or stays stopped |
@@ -30,8 +31,8 @@ The tests replace the cloud services with local ones, so your infrastructure can
 ## Measurements
 
 <CardGroup cols={2}>
-  <Card title="483,921 cosignatures">
-    Verified during five minutes of random faults and 1,468 restarts. None was lost or contradicted. The waits were shortened to milliseconds, so this says nothing about real times.
+  <Card title="254,657 cosignatures">
+    Verified during five minutes of random faults and 972 restarts. None was lost or contradicted. The waits were shortened to milliseconds, so this says nothing about real times.
   </Card>
   <Card title="5 minutes without the counter">
     What a witness signed, with the real times, while the place of its counter was gone. It signed again 22 seconds after it came back.
