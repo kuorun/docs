@@ -55,7 +55,7 @@ When the witness starts, it compares both volumes:
 | Is the replacement in `guard/next`, and the marker is its predecessor | Finishes the third step and starts |
 | Anything else | Refuses to start and changes nothing |
 
-An older state does not match a marker that stayed in place. While it runs, the witness also remembers the marker of its last checkpoint. If both volumes go back together, it notices and stops signing. When that happens while it is stopped, only a [number kept outside the host](/operators/recovery#both-volumes-at-once) can show it, and a step back to a moment after the last advance of that number goes unnoticed. The number advances once a minute, and when it cannot do so for five minutes the witness stops signing. Without that number, the witness would start from the earlier state.
+An older state does not match a marker that stayed in place. While it runs, the witness also remembers the marker of its last checkpoint. If both volumes go back together, it notices and stops signing. When that happens while it is stopped, only a [number kept outside the host](/operators/recovery#both-volumes-at-once) can show it, and a step back to a moment after the last confirmed advance of that number goes unnoticed. The witness stops signing five minutes after the start of the first update that no confirmed number covers. Without that number, the witness would start from the earlier state.
 
 ## Many logs
 

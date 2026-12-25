@@ -13,10 +13,10 @@ The figures come from one Linux workstation on 22 to 24 December 2026, with temp
 | Old and new files are mixed across both volumes | The consistent combinations start. The others do not, and nothing is changed |
 | The disk is full or a write fails | 503 without cosignatures. Signing resumes when writes succeed |
 | A disk operation blocks | Probes answer at once. The witness is not ready after ten seconds |
-| Both volumes are restored to the same earlier moment | With an outside counter the witness does not start |
-| A copy of the volumes runs on another host | With an outside counter the first one stops at its next advance, and after five minutes of signing at most when it cannot reach the place |
-| The place of the outside counter stops answering | The witness signs for five minutes at most and continues when it answers |
-| Both volumes are restored to a moment during that outage | The witness does not start |
+| Both volumes are restored to a moment before the last confirmed advance of the outside counter | The witness does not start |
+| A copy of the volumes takes over on another host | The first one stops at its next attempt to advance the counter, or when its [allowance](/operators/recovery#the-allowance) ends |
+| The place of the outside counter refuses, fails or does not answer | The witness stops five minutes after the start of the first update without cover, and continues when an advance is confirmed |
+| Both volumes are restored to a moment during that outage, once the counter has advanced again | The witness does not start |
 | The key service is unreachable, or answers with another key | It recovers after a test signature with both keys, or stays stopped |
 | The clock moves back or ahead | It does not sign until it is right |
 | The log signs two trees of the same size | The second is refused and both are stored |
@@ -29,8 +29,14 @@ These are the results of the tests of the program, with local replacements of th
 ## Measurements
 
 <CardGroup cols={2}>
-  <Card title="478,262 cosignatures">
-    Verified during five minutes of random faults and 1,378 restarts. None was lost or contradicted.
+  <Card title="483,921 cosignatures">
+    Verified during five minutes of random faults and 1,468 restarts. None was lost or contradicted. The waits were shortened to milliseconds, so this says nothing about the real times.
+  </Card>
+  <Card title="5 minutes without the counter">
+    What a real process signed, with the real times, while the place of its counter was gone. It signed again 22 seconds after it came back.
+  </Card>
+  <Card title="300 seconds on Staging">
+    What one of four witnesses signed when Amazon S3 refused its counter. The other three went on. A network that does not answer was tested only locally.
   </Card>
   <Card title="250 kills">
     Of a real process while five logs grew at once. Every start worked without help.

@@ -10,7 +10,7 @@ A witness in a fault keeps answering probes and stops signing. It signs again on
 | `storage` | The volume is full or returns errors | Yes | Free space or repair it |
 | `custody` | The key service does not answer or a permission was removed | Yes | Restore the access |
 | `clock` | The clock and AWS KMS differ by more than a minute | Yes | Synchronize the clock |
-| `counter` | The place of the [outside counter](/operators/recovery#both-volumes-at-once) has not answered for five minutes | Yes | Restore the place or the access |
+| `counter` | The [outside counter](/operators/recovery#the-allowance) has not confirmed an advance within its five minutes | Yes | Restore the place or the access |
 | `integrity` | The state and its marker differ, the [outside counter](/operators/recovery#both-volumes-at-once) belongs to other volumes, or the key service answered with another key | **No** | Keep both volumes as they are and follow [Recovery](/operators/recovery) |
 
 <Warning>
