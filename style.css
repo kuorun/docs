@@ -733,6 +733,18 @@ button[aria-label="Preview Widget"] {
   }
 }
 /* The pages of the API have no space of their own at the end. */
+#content-area > :not(.mdx-content, .feedback-toolbar) + #pagination,
 #content-area > :not(.mdx-content) + .feedback-toolbar {
   margin-top: 56px;
+}
+/* Every page ends at the same distance, whatever its last block is. */
+.mdx-content > :last-child {
+  margin-bottom: 0 !important;
+}
+.mdx-content > .steps:last-child > .step:last-child {
+  padding-bottom: 0;
+}
+.mdx-content > :is(ul, ol):last-child > li:last-child,
+.mdx-content > .columns:last-child > .card:last-child {
+  margin-bottom: 0;
 }
