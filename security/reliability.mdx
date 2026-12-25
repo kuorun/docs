@@ -17,6 +17,7 @@ The figures come from one Linux computer with temporary keys, except the one tha
 | A copy of the volumes takes over on another host | The first one stops at its next attempt to advance the counter, or when its [allowance](/operators/recovery#the-allowance) ends |
 | The place of the outside counter refuses, fails or does not answer | The witness stops five minutes after the start of the first update without cover, and continues when an advance is confirmed |
 | Both volumes are restored to a moment during that outage, once the counter has advanced again | The witness does not start |
+| A checkpoint is stored just when the witness has to stop | Its signature does not leave, and the public address keeps the previous one |
 | The key service is unreachable, or answers with another key | It recovers after a test signature with both keys, or stays stopped |
 | The clock moves back or ahead | It does not sign until it is right |
 | The log signs two trees of the same size | The second is refused and both are stored |
