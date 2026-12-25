@@ -732,3 +732,7 @@ button[aria-label="Preview Widget"] {
     gap: 18px;
   }
 }
+/* The pages of the API have no space of their own at the end. */
+#content-area > :not(.mdx-content) + .feedback-toolbar {
+  margin-top: 56px;
+}
