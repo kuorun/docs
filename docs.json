@@ -69,7 +69,8 @@
               "account/team",
               "account/plans",
               "account/service-levels",
-              "account/tickets"
+              "account/tickets",
+              "account/assistants"
             ]
           }
         ]
@@ -156,6 +157,7 @@
       }
     ]
   },
+  "redirects": [{ "source": "/account/agents", "destination": "/account/assistants" }],
   "footer": { "socials": {
       "x": "https://x.com/getkuorun",
       "github": "https://github.com/kuorun",

@@ -22,7 +22,7 @@ Community witnesses are free and have no commitment. Enterprise can agree other 
 - The witness reports its status every minute, and Kuorun checks it from outside its network with a real checkpoint.
 - A minute without a report, or without an answer from outside, counts as an outage.
 - Up to four hours of announced maintenance a month do not count.
-- When Kuorun fails and cannot hear any witness, those minutes do not count either. The witnesses keep signing meanwhile.
+- When Kuorun fails and cannot hear any witness, those minutes do not count either. A witness does not need the console to sign, so it can go on meanwhile if its keys, its volumes and its [outside counter](/operators/recovery#the-allowance) are available. If that counter cannot advance, it stops after five minutes.
 - Refusing an invalid proof is correct service. It does not count against the witness.
 
 **Service** has the figures of the month in progress and of the closed ones.
