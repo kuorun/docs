@@ -8,7 +8,7 @@
   "logo": {
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg",
-    "href": "https://kuo.run"
+    "href": "https://staging.kuo.run"
   },
   "favicon": {
     "light": "/logo/favicon-light.svg",
@@ -25,10 +25,10 @@
   "search": { "prompt": "Search the documentation" },
   "navbar": {
     "links": [
-      { "label": "Website", "href": "https://kuo.run" },
-      { "label": "Plans", "href": "https://kuo.run/?tab=plans" }
+      { "label": "Website", "href": "https://staging.kuo.run" },
+      { "label": "Plans", "href": "https://staging.kuo.run/plans" }
     ],
-    "primary": { "type": "button", "label": "Console", "href": "https://app.kuo.run" }
+    "primary": { "type": "button", "label": "Console", "href": "https://app-staging.kuo.run" }
   },
   "navigation": {
     "tabs": [
@@ -136,13 +136,18 @@
               "reference/files",
               "reference/metrics"
             ]
-          },
+          }
+        ]
+      },
+      {
+        "tab": "Security",
+        "groups": [
           {
             "group": "Security",
             "pages": [
               "security/guarantees",
-              "security/architecture",
               "security/threat-model",
+              "security/architecture",
               "security/reliability",
               "security/report"
             ]

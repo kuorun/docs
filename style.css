@@ -326,6 +326,14 @@ html .shiki.shiki.shiki span[style*="#6B737C"] {
 .frame .rounded-xl {
   border-radius: 13px;
 }
+/* Tabs do not touch the screenshot above them. */
+.mdx-content div:has(> .frame) + :has([role="tablist"]) {
+  margin-top: 26px;
+}
+/* A page that begins with a note or a diagram starts where the others do. */
+.mdx-content > :is(.callout, .kd):first-child {
+  margin-top: 0;
+}
 .frame:has(.kd-narrow) {
   max-width: 460px;
 }

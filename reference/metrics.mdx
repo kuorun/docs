@@ -11,6 +11,7 @@ All of them are on addresses that only the host can reach. [Health and alerts](/
 |---|---|
 | `kuorun_ready` | 1 when it would sign a valid submission |
 | `kuorun_maintenance` | 1 while it is paused |
+| `kuorun_unavailable` | 1 while a fault or a blocked disk keeps it from signing for its main log |
 | `kuorun_fault{kind}` | 1 during a fault of `storage`, `custody`, `clock`, `counter` or `integrity` |
 | `kuorun_faults_total{kind}` | Faults since the start |
 | `kuorun_recoveries_total` | Faults that ended without help |
