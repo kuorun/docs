@@ -70,6 +70,7 @@ A fault stops the signing without stopping the process. Probes and metrics keep 
 | `storage` | Automatic. It retries after 1 to 30 seconds, verifies the state again and completes a write on both volumes |
 | `custody` | Automatic. The same, and both keys must complete a test signature |
 | `clock` | Automatic, when the clock agrees with AWS KMS again |
+| `counter` | Automatic, when the [outside counter](/operators/recovery#the-allowance) confirms an advance |
 | `integrity` | None. Somebody has to investigate and restart the process, which repeats every check |
 
 ## The clock
