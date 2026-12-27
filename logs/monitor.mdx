@@ -7,7 +7,7 @@ description: "Notices, service history and metrics for your own monitoring"
 
 **Overview** shows the margin of each log and what needs your attention. **Service** has the figures behind it.
 
-<Frame>
+<Frame caption="Sample data. These are not measurements of real witnesses">
   <img className="block dark:hidden" src="/images/service-light.png" alt="Announced changes, availability of the quorum and service commitments" />
   <img className="hidden dark:block" src="/images/service-dark.png" alt="Announced changes, availability of the quorum and service commitments" />
 </Frame>
@@ -35,7 +35,7 @@ scrape_configs:
     authorization:
       credentials_file: /etc/prometheus/kuorun-token
     static_configs:
-      - targets: ["app.kuo.run"]
+      - targets: ["app-staging.kuo.run"]
 ```
 
 These alerts are a good start:

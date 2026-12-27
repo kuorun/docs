@@ -1,0 +1,112 @@
+---
+title: "Connect your assistant"
+description: "Ask Claude, ChatGPT or your programming tool about your logs, your coverage and your incidents"
+---
+
+Your assistant can read your organization and answer in your own words. It uses the [Model Context Protocol](https://modelcontextprotocol.io), an open standard, so one address works for all of them.
+
+```text
+https://app-staging.kuo.run/mcp
+```
+
+Some questions to start with:
+
+- Do I have any log uncovered?
+- Which witnesses have failed this month, and for how long?
+- What happens to each log if one operator goes down?
+- Which witnesses in another country could I add?
+
+## Connect
+
+Open **Connections** in the [console](https://app-staging.kuo.run) and choose your application. The console shows its steps with your address ready to copy.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/connections-light.png" alt="The applications that can be connected, with the steps and the address for one of them" />
+  <img className="hidden dark:block" src="/images/connections-dark.png" alt="The applications that can be connected, with the steps and the address for one of them" />
+</Frame>
+
+<Tabs>
+  <Tab title="Claude">
+    1. Open [Connectors](https://claude.ai/customize/connectors), press **Add** and choose a custom connector.
+    2. Paste the address.
+    3. Sign in to Kuorun, choose the organization and press **Allow**.
+  </Tab>
+  <Tab title="ChatGPT">
+    1. Open [Plugins](https://chatgpt.com/plugins), press the add button and choose a custom MCP server.
+    2. Paste the address and create the connection.
+    3. Sign in to Kuorun, choose the organization and press **Allow**.
+
+    The rules of your ChatGPT account or workspace decide who can add one.
+  </Tab>
+</Tabs>
+
+### Programming tools
+
+<CodeGroup>
+```bash Claude Code
+claude mcp add --transport http kuorun https://app-staging.kuo.run/mcp
+# Then type /mcp and choose kuorun.
+```
+
+```bash Codex
+codex mcp add kuorun --url https://app-staging.kuo.run/mcp
+codex mcp login kuorun
+```
+
+```bash Gemini CLI
+gemini mcp add --transport http kuorun https://app-staging.kuo.run/mcp
+# Then type /mcp auth kuorun.
+```
+
+```bash GitHub Copilot
+copilot mcp add --transport http kuorun https://app-staging.kuo.run/mcp
+```
+
+```json Antigravity
+{ "mcpServers": { "kuorun": { "serverUrl": "https://app-staging.kuo.run/mcp" } } }
+```
+</CodeGroup>
+
+For VS Code and Cursor, **Connections** has a button that adds it.
+
+## What it can see
+
+| Question | What it reads |
+|---|---|
+| Overview | Your plan and environment, how many logs are covered and what waits for you |
+| Logs | The quorum of each log and how many operators can fail |
+| Reservations | Your operators, the availability agreed and the one measured |
+| Directory | Witnesses that you could reserve |
+| Service report | Availability of each quorum and the months already closed |
+| Incidents | Outages, and changes that operators announced |
+| Tickets | Number, topic, state and deadline |
+| Own witnesses | The witnesses that you run and their faults |
+
+## What it can never do
+
+- **Change anything.** It reserves nothing, pays nothing and signs nothing. When something needs a change, the answer has a link to the console.
+- **See your secrets.** Keys, tokens, invoices, billing details and email addresses are never in an answer.
+- **Read the words of a ticket.** Another company can write them, and an assistant could take them for an order.
+- **Leave the organization that you chose.** If you belong to several, each one needs its own connection. Staging and Production are separate too.
+
+<Info>
+  The company of your assistant receives what it reads, under the terms that you have with that company. Kuorun keeps which application asked, when and how many times, not the answers.
+</Info>
+
+## End a connection
+
+Open **Connections** and press **Disconnect**. It stops at once. You see your own connections, and an administrator sees all those of the organization.
+
+A connection also ends by itself when you leave the organization, close every session, change your password or do not use it for 30 days. If a renewal is used twice, the connection closes for your safety. Connect again.
+
+## Limits
+
+| Limit | Value |
+|---|---|
+| Questions | 60 in a minute for each connection |
+| Connections | 20 for each person |
+| Applications | Those in the list. [Tell us](https://staging.kuo.run/contact) if you need another one |
+
+## For your own agents
+
+This connection lets an assistant read Kuorun. To prove what your own agents do, use [kuorun-journal](/journal/start), which records each request before the tool sees it.

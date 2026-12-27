@@ -1,7 +1,7 @@
 ---
 title: "Metrics of your witnesses"
 sidebarTitle: "Console metrics"
-api: "GET https://app.kuo.run/api/metrics"
+api: "GET https://app-staging.kuo.run/api/metrics"
 description: "Status, availability and signing time of the witnesses that you use or operate, for Prometheus"
 ---
 
@@ -45,7 +45,7 @@ Once a minute is enough. [Follow your coverage](/logs/monitor) has a configurati
 ```sh curl
 curl --fail --silent --show-error \
   -H "Authorization: Bearer $KUO_METRICS_TOKEN" \
-  https://app.kuo.run/api/metrics
+  https://app-staging.kuo.run/api/metrics
 ```
 </RequestExample>
 

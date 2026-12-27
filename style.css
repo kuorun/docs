@@ -315,16 +315,45 @@ html .shiki.shiki.shiki span[style*="#6B737C"] {
 /* Figures */
 .frame {
   padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.frame > div:empty {
+  display: none;
+}
+/* The border belongs to the screenshot. What it says goes below, apart. */
+.frame > .rounded-xl {
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--raise);
 }
-.frame > div:first-child,
-.frame > div:last-child:empty {
-  display: none;
-}
-.frame .rounded-xl {
+.frame > .rounded-xl img {
   border-radius: 13px;
+}
+.frame > figcaption {
+  margin: 0;
+  padding: 9px 2px 0;
+  color: var(--sub);
+  font-size: 12.5px;
+  font-style: italic;
+  line-height: 1.5;
+  text-align: left;
+}
+.frame > figcaption * {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  text-align: inherit;
+}
+/* Tabs do not touch the screenshot above them. */
+.mdx-content div:has(> .frame) + :has([role="tablist"]) {
+  margin-top: 26px;
+}
+/* A page that begins with a note or a diagram starts where the others do. */
+.mdx-content > :is(.callout, .kd):first-child {
+  margin-top: 0;
 }
 .frame:has(.kd-narrow) {
   max-width: 460px;
